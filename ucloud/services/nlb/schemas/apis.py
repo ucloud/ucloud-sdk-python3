@@ -112,6 +112,16 @@ API: CreateNetworkLoadBalancer
 """
 
 
+class CreateNetworkLoadBalancerParamSecGroupsSchema(schema.RequestSchema):
+    """CreateNetworkLoadBalancerParamSecGroups -"""
+
+    fields = {
+        "Name": fields.Str(required=False, dump_to="Name"),
+        "Priority": fields.Int(required=False, dump_to="Priority"),
+        "SecGroupId": fields.Str(required=False, dump_to="SecGroupId"),
+    }
+
+
 class CreateNetworkLoadBalancerRequestSchema(schema.RequestSchema):
     """CreateNetworkLoadBalancer - 创建网络型负载均衡"""
 
@@ -125,6 +135,10 @@ class CreateNetworkLoadBalancerRequestSchema(schema.RequestSchema):
         "Quantity": fields.Int(required=False, dump_to="Quantity"),
         "Region": fields.Str(required=True, dump_to="Region"),
         "Remark": fields.Str(required=False, dump_to="Remark"),
+        "SecGroups": fields.List(
+            CreateNetworkLoadBalancerParamSecGroupsSchema()
+        ),
+        "SecurityMode": fields.Str(required=False, dump_to="SecurityMode"),
         "SubnetId": fields.Str(required=True, dump_to="SubnetId"),
         "Tag": fields.Str(required=False, dump_to="Tag"),
         "VPCId": fields.Str(required=True, dump_to="VPCId"),
