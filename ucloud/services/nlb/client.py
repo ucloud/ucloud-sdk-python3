@@ -144,12 +144,22 @@ class NLBClient(Client):
         - **Name** (str) - 负载均衡实例的名称限定字符长度：[1-255]限定特殊字符，仅支持：-_.默认值：nlb
         - **Quantity** (int) - 购买的时长，ChargeType = "Month"，Quantity = 0 代表购买到月底，其余情况必须赋值
         - **Remark** (str) - 负载均衡实例的备注信息限定字符长度：[0-255]
+        - **SecGroups** (list) - 见 **CreateNetworkLoadBalancerParamSecGroups** 模型定义
+        - **SecurityMode** (str) - 安全规则类型，支持不绑定，限定取值 " "/"SecGroup"
         - **Tag** (str) - 负载均衡实例所属的业务组ID
 
         **Response**
 
         - **Message** (str) - 返回信息
         - **NLBId** (str) - 返回的NLBId
+
+        **Request Model**
+
+        **CreateNetworkLoadBalancerParamSecGroups**
+        - **Name** (str) - 安全规则选择 SecGroup 后，改值必须填入，为安全组名称
+        - **Priority** (int) - 安全规则选择 SecGroup 后，改值必须填入，为安全组优先级，限定取值 [1, 5]，数值越小优先级越高
+        - **SecGroupId** (str) - 安全规则选择 SecGroup 后，改值必须填入，为安全组ID
+
 
         """
         # build request
@@ -241,6 +251,17 @@ class NLBClient(Client):
 
         **Response Model**
 
+        **HealthCheckConfig**
+        - **Enabled** (bool) - 是否开启健康检查功能。
+        - **Interval** (int) - 健康检查间隔时间限定取值：[1-60] 单位秒默认 2s
+        - **MaxFail** (int) - 健康检查最大失败数限定取值：[1-10] 默认 3
+        - **MinSuccess** (int) - 健康检查最小成功数限定取值：[1-10] 默认 3
+        - **Port** (int) - 健康检查探测端口说明：限定取值：[1-65535]
+        - **ReqMsg** (str) - UDP" 检查模式的请求字符串"HTTP" 检查模式的请求 json 字符串
+        - **ResMsg** (str) - "UDP" 检查模式的预期响应字符串"HTTP" 检查模式的响应状态码
+        - **Type** (str) - 健康检查方式限定取值："Port"/"UDP"/"Ping" /"HTTP"默认值：“Port”
+
+
         **Target**
         - **Enabled** (bool) - 服务节点是否开启
         - **Id** (str) - 服务节点的标识 ID说明：添加服务节点的时候无需传更新服务节点属性时必传
@@ -254,17 +275,6 @@ class NLBClient(Client):
         - **SubnetId** (str) - 服务节点的子网资源ID。在IP类型时，必传
         - **VPCId** (str) - 服务节点的VPC资源ID。在IP类型时，必传
         - **Weight** (int) - 服务节点的权重。支持更新
-
-
-        **HealthCheckConfig**
-        - **Enabled** (bool) - 是否开启健康检查功能。
-        - **Interval** (int) - 健康检查间隔时间限定取值：[1-60] 单位秒默认 2s
-        - **MaxFail** (int) - 健康检查最大失败数限定取值：[1-10] 默认 3
-        - **MinSuccess** (int) - 健康检查最小成功数限定取值：[1-10] 默认 3
-        - **Port** (int) - 健康检查探测端口说明：限定取值：[1-65535]
-        - **ReqMsg** (str) - UDP" 检查模式的请求字符串"HTTP" 检查模式的请求 json 字符串
-        - **ResMsg** (str) - "UDP" 检查模式的预期响应字符串"HTTP" 检查模式的响应状态码
-        - **Type** (str) - 健康检查方式限定取值："Port"/"UDP"/"Ping" /"HTTP"默认值：“Port”
 
 
         **Listener**
@@ -318,17 +328,6 @@ class NLBClient(Client):
 
         **Response Model**
 
-        **HealthCheckConfig**
-        - **Enabled** (bool) - 是否开启健康检查功能。
-        - **Interval** (int) - 健康检查间隔时间限定取值：[1-60] 单位秒默认 2s
-        - **MaxFail** (int) - 健康检查最大失败数限定取值：[1-10] 默认 3
-        - **MinSuccess** (int) - 健康检查最小成功数限定取值：[1-10] 默认 3
-        - **Port** (int) - 健康检查探测端口说明：限定取值：[1-65535]
-        - **ReqMsg** (str) - UDP" 检查模式的请求字符串"HTTP" 检查模式的请求 json 字符串
-        - **ResMsg** (str) - "UDP" 检查模式的预期响应字符串"HTTP" 检查模式的响应状态码
-        - **Type** (str) - 健康检查方式限定取值："Port"/"UDP"/"Ping" /"HTTP"默认值：“Port”
-
-
         **Target**
         - **Enabled** (bool) - 服务节点是否开启
         - **Id** (str) - 服务节点的标识 ID说明：添加服务节点的时候无需传更新服务节点属性时必传
@@ -342,6 +341,17 @@ class NLBClient(Client):
         - **SubnetId** (str) - 服务节点的子网资源ID。在IP类型时，必传
         - **VPCId** (str) - 服务节点的VPC资源ID。在IP类型时，必传
         - **Weight** (int) - 服务节点的权重。支持更新
+
+
+        **HealthCheckConfig**
+        - **Enabled** (bool) - 是否开启健康检查功能。
+        - **Interval** (int) - 健康检查间隔时间限定取值：[1-60] 单位秒默认 2s
+        - **MaxFail** (int) - 健康检查最大失败数限定取值：[1-10] 默认 3
+        - **MinSuccess** (int) - 健康检查最小成功数限定取值：[1-10] 默认 3
+        - **Port** (int) - 健康检查探测端口说明：限定取值：[1-65535]
+        - **ReqMsg** (str) - UDP" 检查模式的请求字符串"HTTP" 检查模式的请求 json 字符串
+        - **ResMsg** (str) - "UDP" 检查模式的预期响应字符串"HTTP" 检查模式的响应状态码
+        - **Type** (str) - 健康检查方式限定取值："Port"/"UDP"/"Ping" /"HTTP"默认值：“Port”
 
 
         **Listener**
