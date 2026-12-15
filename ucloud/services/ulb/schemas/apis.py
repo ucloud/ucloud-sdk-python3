@@ -174,6 +174,16 @@ API: CreateListener
 """
 
 
+class CreateListenerParamStickinessConfigSchema(schema.RequestSchema):
+    """CreateListenerParamStickinessConfig -"""
+
+    fields = {
+        "CookieName": fields.Str(required=False, dump_to="CookieName"),
+        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
+        "Type": fields.Str(required=False, dump_to="Type"),
+    }
+
+
 class CreateListenerParamHealthCheckConfigSchema(schema.RequestSchema):
     """CreateListenerParamHealthCheckConfig -"""
 
@@ -190,16 +200,6 @@ class CreateListenerParamHealthCheckConfigSchema(schema.RequestSchema):
         "TimeOut": fields.Int(required=False, dump_to="TimeOut"),
         "Type": fields.Str(required=False, dump_to="Type"),
         "UpCounts": fields.Int(required=False, dump_to="UpCounts"),
-    }
-
-
-class CreateListenerParamStickinessConfigSchema(schema.RequestSchema):
-    """CreateListenerParamStickinessConfig -"""
-
-    fields = {
-        "CookieName": fields.Str(required=False, dump_to="CookieName"),
-        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
-        "Type": fields.Str(required=False, dump_to="Type"),
     }
 
 
@@ -344,25 +344,12 @@ API: CreateRule
 """
 
 
-class CreateRuleParamRuleActionsBackendConnectionConfigSchema(
-    schema.RequestSchema
-):
-    """CreateRuleParamRuleActionsBackendConnectionConfig -"""
+class CreateRuleParamRuleActionsFixedResponseConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleActionsFixedResponseConfig -"""
 
     fields = {
-        "EnablePersistentConnection": fields.Bool(
-            required=False, dump_to="EnablePersistentConnection"
-        ),
-    }
-
-
-class CreateRuleParamRuleActionsInsertHeaderConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleActionsInsertHeaderConfig -"""
-
-    fields = {
-        "Key": fields.Str(required=False, dump_to="Key"),
-        "Value": fields.Str(required=False, dump_to="Value"),
-        "ValueType": fields.Str(required=False, dump_to="ValueType"),
+        "Content": fields.Str(required=False, dump_to="Content"),
+        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
     }
 
 
@@ -378,6 +365,14 @@ class CreateRuleParamRuleActionsProxyBufferingConfigSchema(
     }
 
 
+class CreateRuleParamRuleActionsRemoveHeaderConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleActionsRemoveHeaderConfig -"""
+
+    fields = {
+        "Key": fields.Str(required=False, dump_to="Key"),
+    }
+
+
 class CreateRuleParamRuleActionsCorsConfigSchema(schema.RequestSchema):
     """CreateRuleParamRuleActionsCorsConfig -"""
 
@@ -390,15 +385,6 @@ class CreateRuleParamRuleActionsCorsConfigSchema(schema.RequestSchema):
         "AllowOrigin": fields.List(fields.Str()),
         "ExposeHeaders": fields.List(fields.Str()),
         "MaxAge": fields.Int(required=False, dump_to="MaxAge"),
-    }
-
-
-class CreateRuleParamRuleActionsFixedResponseConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleActionsFixedResponseConfig -"""
-
-    fields = {
-        "Content": fields.Str(required=False, dump_to="Content"),
-        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
     }
 
 
@@ -423,11 +409,25 @@ class CreateRuleParamRuleActionsForwardConfigSchema(schema.RequestSchema):
     }
 
 
-class CreateRuleParamRuleActionsRemoveHeaderConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleActionsRemoveHeaderConfig -"""
+class CreateRuleParamRuleActionsInsertHeaderConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleActionsInsertHeaderConfig -"""
 
     fields = {
         "Key": fields.Str(required=False, dump_to="Key"),
+        "Value": fields.Str(required=False, dump_to="Value"),
+        "ValueType": fields.Str(required=False, dump_to="ValueType"),
+    }
+
+
+class CreateRuleParamRuleActionsBackendConnectionConfigSchema(
+    schema.RequestSchema
+):
+    """CreateRuleParamRuleActionsBackendConnectionConfig -"""
+
+    fields = {
+        "EnablePersistentConnection": fields.Bool(
+            required=False, dump_to="EnablePersistentConnection"
+        ),
     }
 
 
@@ -1410,6 +1410,16 @@ API: UpdateListenerAttribute
 """
 
 
+class UpdateListenerAttributeParamStickinessConfigSchema(schema.RequestSchema):
+    """UpdateListenerAttributeParamStickinessConfig -"""
+
+    fields = {
+        "CookieName": fields.Str(required=False, dump_to="CookieName"),
+        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
+        "Type": fields.Str(required=False, dump_to="Type"),
+    }
+
+
 class UpdateListenerAttributeParamHealthCheckConfigSchema(schema.RequestSchema):
     """UpdateListenerAttributeParamHealthCheckConfig -"""
 
@@ -1426,16 +1436,6 @@ class UpdateListenerAttributeParamHealthCheckConfigSchema(schema.RequestSchema):
         "TimeOut": fields.Int(required=False, dump_to="TimeOut"),
         "Type": fields.Str(required=False, dump_to="Type"),
         "UpCounts": fields.Int(required=False, dump_to="UpCounts"),
-    }
-
-
-class UpdateListenerAttributeParamStickinessConfigSchema(schema.RequestSchema):
-    """UpdateListenerAttributeParamStickinessConfig -"""
-
-    fields = {
-        "CookieName": fields.Str(required=False, dump_to="CookieName"),
-        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
-        "Type": fields.Str(required=False, dump_to="Type"),
     }
 
 
@@ -1536,6 +1536,31 @@ class UpdateLoadBalancerAttributeResponseSchema(schema.ResponseSchema):
 
 
 """
+API: UpdateLoadBalancerIPVersion
+
+更新alb的ip协议版本
+"""
+
+
+class UpdateLoadBalancerIPVersionRequestSchema(schema.RequestSchema):
+    """UpdateLoadBalancerIPVersion - 更新alb的ip协议版本"""
+
+    fields = {
+        "IPVersion": fields.Str(required=True, dump_to="IPVersion"),
+        "LoadBalancerId": fields.Str(required=True, dump_to="LoadBalancerId"),
+        "ProjectId": fields.Str(required=True, dump_to="ProjectId"),
+        "Region": fields.Str(required=True, dump_to="Region"),
+        "Zone": fields.Str(required=True, dump_to="Zone"),
+    }
+
+
+class UpdateLoadBalancerIPVersionResponseSchema(schema.ResponseSchema):
+    """UpdateLoadBalancerIPVersion - 更新alb的ip协议版本"""
+
+    fields = {}
+
+
+"""
 API: UpdatePolicy
 
 更新传统型负载均衡内容转发规则，包括转发规则后的服务节点
@@ -1578,24 +1603,14 @@ API: UpdateRuleAttribute
 """
 
 
-class UpdateRuleAttributeParamRuleConditionsPathConfigSchema(
+class UpdateRuleAttributeParamRuleActionsFixedResponseConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleConditionsPathConfig -"""
+    """UpdateRuleAttributeParamRuleActionsFixedResponseConfig -"""
 
     fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema(
-    schema.RequestSchema
-):
-    """UpdateRuleAttributeParamRuleActionsForwardConfigTargets -"""
-
-    fields = {
-        "Id": fields.Str(required=False, dump_to="Id"),
-        "Weight": fields.Int(required=False, dump_to="Weight"),
+        "Content": fields.Str(required=False, dump_to="Content"),
+        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
     }
 
 
@@ -1611,26 +1626,35 @@ class UpdateRuleAttributeParamRuleActionsBackendConnectionConfigSchema(
     }
 
 
-class UpdateRuleAttributeParamRuleActionsFixedResponseConfigSchema(
+class UpdateRuleAttributeParamRuleActionsRemoveHeaderConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleActionsFixedResponseConfig -"""
+    """UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig -"""
 
     fields = {
-        "Content": fields.Str(required=False, dump_to="Content"),
-        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
+        "Key": fields.Str(required=False, dump_to="Key"),
     }
 
 
-class UpdateRuleAttributeParamRuleActionsForwardConfigSchema(
+class UpdateRuleAttributeParamRuleConditionsHostConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleActionsForwardConfig -"""
+    """UpdateRuleAttributeParamRuleConditionsHostConfig -"""
 
     fields = {
-        "Targets": fields.List(
-            UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema()
-        ),
+        "MatchMode": fields.Str(required=False, dump_to="MatchMode"),
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema(
+    schema.RequestSchema
+):
+    """UpdateRuleAttributeParamRuleActionsForwardConfigTargets -"""
+
+    fields = {
+        "Id": fields.Str(required=False, dump_to="Id"),
+        "Weight": fields.Int(required=False, dump_to="Weight"),
     }
 
 
@@ -1646,6 +1670,18 @@ class UpdateRuleAttributeParamRuleActionsCorsConfigSchema(schema.RequestSchema):
         "AllowOrigin": fields.List(fields.Str()),
         "ExposeHeaders": fields.List(fields.Str()),
         "MaxAge": fields.Int(required=False, dump_to="MaxAge"),
+    }
+
+
+class UpdateRuleAttributeParamRuleActionsForwardConfigSchema(
+    schema.RequestSchema
+):
+    """UpdateRuleAttributeParamRuleActionsForwardConfig -"""
+
+    fields = {
+        "Targets": fields.List(
+            UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema()
+        ),
     }
 
 
@@ -1670,16 +1706,6 @@ class UpdateRuleAttributeParamRuleActionsProxyBufferingConfigSchema(
         "CloseProxyBuffering": fields.Bool(
             required=False, dump_to="CloseProxyBuffering"
         ),
-    }
-
-
-class UpdateRuleAttributeParamRuleActionsRemoveHeaderConfigSchema(
-    schema.RequestSchema
-):
-    """UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig -"""
-
-    fields = {
-        "Key": fields.Str(required=False, dump_to="Key"),
     }
 
 
@@ -1713,13 +1739,12 @@ class UpdateRuleAttributeParamRuleActionsSchema(schema.RequestSchema):
     }
 
 
-class UpdateRuleAttributeParamRuleConditionsHostConfigSchema(
+class UpdateRuleAttributeParamRuleConditionsPathConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleConditionsHostConfig -"""
+    """UpdateRuleAttributeParamRuleConditionsPathConfig -"""
 
     fields = {
-        "MatchMode": fields.Str(required=False, dump_to="MatchMode"),
         "Values": fields.List(fields.Str()),
     }
 
