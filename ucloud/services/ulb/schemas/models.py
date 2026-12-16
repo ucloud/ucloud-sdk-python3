@@ -30,64 +30,64 @@ class BackendSetSchema(schema.ResponseSchema):
     }
 
 
+class HeaderUnitSchema(schema.ResponseSchema):
+    """HeaderUnit - Header配置单元"""
+
+    fields = {
+        "Key": fields.Str(required=True, load_from="Key"),
+        "Value": fields.Str(required=True, load_from="Value"),
+    }
+
+
+class HeaderConfigSchema(schema.ResponseSchema):
+    """HeaderConfig - Header匹配配置"""
+
+    fields = {
+        "Values": fields.List(HeaderUnitSchema()),
+    }
+
+
+class SourceIpConfigSchema(schema.ResponseSchema):
+    """SourceIpConfig -"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class HostUnitSchema(schema.ResponseSchema):
+    """HostUnit - 域名配置单元"""
+
+    fields = {
+        "Value": fields.Str(required=True, load_from="Value"),
+        "ValueMatchMode": fields.Str(
+            required=False, load_from="ValueMatchMode"
+        ),
+    }
+
+
+class RespCodeConfigSchema(schema.ResponseSchema):
+    """RespCodeConfig -"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class PathConfigV2Schema(schema.ResponseSchema):
+    """PathConfigV2 - 路径匹配配置V2"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
 class ForwardTargetSetSchema(schema.ResponseSchema):
     """ForwardTargetSet - 转发的后端服务节点"""
 
     fields = {
         "Id": fields.Str(required=True, load_from="Id"),
         "Weight": fields.Int(required=False, load_from="Weight"),
-    }
-
-
-class ForwardConfigSetSchema(schema.ResponseSchema):
-    """ForwardConfigSet - 转发服务节点相关配置"""
-
-    fields = {
-        "Targets": fields.List(ForwardTargetSetSchema()),
-    }
-
-
-class RemoveHeaderConfigSetSchema(schema.ResponseSchema):
-    """RemoveHeaderConfigSet - 删除 header 相关配置"""
-
-    fields = {
-        "Key": fields.Str(required=True, load_from="Key"),
-    }
-
-
-class FixedResponseConfigSetSchema(schema.ResponseSchema):
-    """FixedResponseConfigSet - 静态返回相关配置"""
-
-    fields = {
-        "Content": fields.Str(required=False, load_from="Content"),
-        "HttpCode": fields.Int(required=True, load_from="HttpCode"),
-    }
-
-
-class HostConfigSetSchema(schema.ResponseSchema):
-    """HostConfigSet - 域名相关配置"""
-
-    fields = {
-        "MatchMode": fields.Str(required=False, load_from="MatchMode"),
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class PathConfigSetSchema(schema.ResponseSchema):
-    """PathConfigSet - 路径相关配置"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class RuleConditionSchema(schema.ResponseSchema):
-    """RuleCondition - 转发规则匹配条件"""
-
-    fields = {
-        "HostConfig": HostConfigSetSchema(),
-        "PathConfig": PathConfigSetSchema(),
-        "Type": fields.Str(required=True, load_from="Type"),
     }
 
 
@@ -101,18 +101,12 @@ class BackendConnectionConfigSchema(schema.ResponseSchema):
     }
 
 
-class CorsConfigSetSchema(schema.ResponseSchema):
-    """CorsConfigSet - 跨域相关配置"""
+class FixedResponseConfigSetSchema(schema.ResponseSchema):
+    """FixedResponseConfigSet - 静态返回相关配置"""
 
     fields = {
-        "AllowCredentials": fields.Str(
-            required=False, load_from="AllowCredentials"
-        ),
-        "AllowHeaders": fields.List(fields.Str()),
-        "AllowMethods": fields.List(fields.Str()),
-        "AllowOrigin": fields.List(fields.Str()),
-        "ExposeHeaders": fields.List(fields.Str()),
-        "MaxAge": fields.Int(required=False, load_from="MaxAge"),
+        "Content": fields.Str(required=False, load_from="Content"),
+        "HttpCode": fields.Int(required=True, load_from="HttpCode"),
     }
 
 
@@ -136,6 +130,37 @@ class ProxyBufferingConfigSchema(schema.ResponseSchema):
     }
 
 
+class CorsConfigSetSchema(schema.ResponseSchema):
+    """CorsConfigSet - 跨域相关配置"""
+
+    fields = {
+        "AllowCredentials": fields.Str(
+            required=False, load_from="AllowCredentials"
+        ),
+        "AllowHeaders": fields.List(fields.Str()),
+        "AllowMethods": fields.List(fields.Str()),
+        "AllowOrigin": fields.List(fields.Str()),
+        "ExposeHeaders": fields.List(fields.Str()),
+        "MaxAge": fields.Int(required=False, load_from="MaxAge"),
+    }
+
+
+class ForwardConfigSetSchema(schema.ResponseSchema):
+    """ForwardConfigSet - 转发服务节点相关配置"""
+
+    fields = {
+        "Targets": fields.List(ForwardTargetSetSchema()),
+    }
+
+
+class RemoveHeaderConfigSetSchema(schema.ResponseSchema):
+    """RemoveHeaderConfigSet - 删除 header 相关配置"""
+
+    fields = {
+        "Key": fields.Str(required=True, load_from="Key"),
+    }
+
+
 class RuleActionSchema(schema.ResponseSchema):
     """RuleAction - 转发动作"""
 
@@ -149,6 +174,144 @@ class RuleActionSchema(schema.ResponseSchema):
         "ProxyBufferingConfig": ProxyBufferingConfigSchema(),
         "RemoveHeaderConfig": RemoveHeaderConfigSetSchema(),
         "Type": fields.Str(required=True, load_from="Type"),
+    }
+
+
+class RespRuleConditionSchema(schema.ResponseSchema):
+    """RespRuleCondition -"""
+
+    fields = {
+        "RespCodeConfig": RespCodeConfigSchema(),
+        "RespHeaderConfig": HeaderConfigSchema(),
+        "Type": fields.Str(required=True, load_from="Type"),
+    }
+
+
+class PathConfigSetSchema(schema.ResponseSchema):
+    """PathConfigSet - 路径相关配置"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class CookieUnitSchema(schema.ResponseSchema):
+    """CookieUnit - Cookie配置单元"""
+
+    fields = {
+        "Key": fields.Str(required=True, load_from="Key"),
+        "Value": fields.Str(required=True, load_from="Value"),
+    }
+
+
+class CookieConfigSchema(schema.ResponseSchema):
+    """CookieConfig - Cookie配置"""
+
+    fields = {
+        "Values": fields.List(CookieUnitSchema()),
+    }
+
+
+class HostConfigV2Schema(schema.ResponseSchema):
+    """HostConfigV2 - 域名匹配配置V2"""
+
+    fields = {
+        "Values": fields.List(HostUnitSchema()),
+    }
+
+
+class MethodConfigSchema(schema.ResponseSchema):
+    """MethodConfig -"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class HostConfigSetSchema(schema.ResponseSchema):
+    """HostConfigSet - 域名相关配置"""
+
+    fields = {
+        "MatchMode": fields.Str(required=False, load_from="MatchMode"),
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class QueryUnitSchema(schema.ResponseSchema):
+    """QueryUnit -"""
+
+    fields = {
+        "Key": fields.Str(required=True, load_from="Key"),
+        "Value": fields.Str(required=True, load_from="Value"),
+    }
+
+
+class QueryStringConfigSchema(schema.ResponseSchema):
+    """QueryStringConfig -"""
+
+    fields = {
+        "Values": fields.List(QueryUnitSchema()),
+    }
+
+
+class RuleConditionSchema(schema.ResponseSchema):
+    """RuleCondition - 转发规则匹配条件"""
+
+    fields = {
+        "CookieConfig": CookieConfigSchema(),
+        "HeaderConfig": HeaderConfigSchema(),
+        "HostConfig": HostConfigSetSchema(),
+        "HostConfigV2": HostConfigV2Schema(),
+        "MethodConfig": MethodConfigSchema(),
+        "PathConfig": PathConfigSetSchema(),
+        "PathConfigV2": PathConfigV2Schema(),
+        "QueryStringConfig": QueryStringConfigSchema(),
+        "SourceIpConfig": SourceIpConfigSchema(),
+        "Type": fields.Str(required=True, load_from="Type"),
+    }
+
+
+class RemoveRespHeaderConfigSchema(schema.ResponseSchema):
+    """RemoveRespHeaderConfig -"""
+
+    fields = {
+        "Key": fields.Str(required=True, load_from="Key"),
+    }
+
+
+class RespRuleActionSchema(schema.ResponseSchema):
+    """RespRuleAction -"""
+
+    fields = {
+        "InsertRespHeaderConfig": InsertHeaderConfigSetSchema(),
+        "RemoveRespHeaderConfig": RemoveRespHeaderConfigSchema(),
+        "Type": fields.Str(required=True, load_from="Type"),
+    }
+
+
+class RuleSchema(schema.ResponseSchema):
+    """Rule - （应用型专用）转发规则信息"""
+
+    fields = {
+        "Direction": fields.Str(required=False, load_from="Direction"),
+        "IsDefault": fields.Bool(required=False, load_from="IsDefault"),
+        "Order": fields.Int(required=False, load_from="Order"),
+        "Pass": fields.Bool(required=False, load_from="Pass"),
+        "RuleActions": fields.List(RuleActionSchema()),
+        "RuleConditions": fields.List(RuleConditionSchema()),
+        "RuleId": fields.Str(required=False, load_from="RuleId"),
+        "RuleRespActions": fields.List(RespRuleActionSchema()),
+        "RuleRespConditions": fields.List(RespRuleConditionSchema()),
+    }
+
+
+class StickinessConfigSetSchema(schema.ResponseSchema):
+    """StickinessConfigSet - 会话保持相关配置"""
+
+    fields = {
+        "CookieName": fields.Str(required=False, load_from="CookieName"),
+        "Enabled": fields.Bool(required=False, load_from="Enabled"),
+        "Type": fields.Str(required=False, load_from="Type"),
     }
 
 
@@ -171,37 +334,6 @@ class HealthCheckConfigSetSchema(schema.ResponseSchema):
     }
 
 
-class CertificateSchema(schema.ResponseSchema):
-    """Certificate - （应用型专用）服务器证书信息"""
-
-    fields = {
-        "IsDefault": fields.Bool(required=False, load_from="IsDefault"),
-        "SSLId": fields.Str(required=False, load_from="SSLId"),
-    }
-
-
-class RuleSchema(schema.ResponseSchema):
-    """Rule - （应用型专用）转发规则信息"""
-
-    fields = {
-        "IsDefault": fields.Bool(required=False, load_from="IsDefault"),
-        "Pass": fields.Bool(required=False, load_from="Pass"),
-        "RuleActions": fields.List(RuleActionSchema()),
-        "RuleConditions": fields.List(RuleConditionSchema()),
-        "RuleId": fields.Str(required=False, load_from="RuleId"),
-    }
-
-
-class StickinessConfigSetSchema(schema.ResponseSchema):
-    """StickinessConfigSet - 会话保持相关配置"""
-
-    fields = {
-        "CookieName": fields.Str(required=False, load_from="CookieName"),
-        "Enabled": fields.Bool(required=False, load_from="Enabled"),
-        "Type": fields.Str(required=False, load_from="Type"),
-    }
-
-
 class TargetSchema(schema.ResponseSchema):
     """Target - 服务节点信息"""
 
@@ -218,6 +350,15 @@ class TargetSchema(schema.ResponseSchema):
         "SubnetId": fields.Str(required=False, load_from="SubnetId"),
         "VPCId": fields.Str(required=False, load_from="VPCId"),
         "Weight": fields.Int(required=False, load_from="Weight"),
+    }
+
+
+class CertificateSchema(schema.ResponseSchema):
+    """Certificate - （应用型专用）服务器证书信息"""
+
+    fields = {
+        "IsDefault": fields.Bool(required=False, load_from="IsDefault"),
+        "SSLId": fields.Str(required=False, load_from="SSLId"),
     }
 
 
@@ -257,170 +398,6 @@ class ListenerSchema(schema.ResponseSchema):
     }
 
 
-class QueryUnitSchema(schema.ResponseSchema):
-    """QueryUnit -"""
-
-    fields = {
-        "Key": fields.Str(required=True, load_from="Key"),
-        "Value": fields.Str(required=True, load_from="Value"),
-    }
-
-
-class QueryStringConfigSchema(schema.ResponseSchema):
-    """QueryStringConfig -"""
-
-    fields = {
-        "Values": fields.List(QueryUnitSchema()),
-    }
-
-
-class FirewallSetSchema(schema.ResponseSchema):
-    """FirewallSet - ulb防火墙信息"""
-
-    fields = {
-        "FirewallId": fields.Str(required=False, load_from="FirewallId"),
-        "FirewallName": fields.Str(required=False, load_from="FirewallName"),
-    }
-
-
-class HostUnitSchema(schema.ResponseSchema):
-    """HostUnit - 域名配置单元"""
-
-    fields = {
-        "Value": fields.Str(required=True, load_from="Value"),
-        "ValueMatchMode": fields.Str(
-            required=False, load_from="ValueMatchMode"
-        ),
-    }
-
-
-class HostConfigV2Schema(schema.ResponseSchema):
-    """HostConfigV2 - 域名匹配配置V2"""
-
-    fields = {
-        "Values": fields.List(HostUnitSchema()),
-    }
-
-
-class SourceIpConfigSchema(schema.ResponseSchema):
-    """SourceIpConfig -"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class CookieUnitSchema(schema.ResponseSchema):
-    """CookieUnit - Cookie配置单元"""
-
-    fields = {
-        "Key": fields.Str(required=True, load_from="Key"),
-        "Value": fields.Str(required=True, load_from="Value"),
-    }
-
-
-class CookieConfigSchema(schema.ResponseSchema):
-    """CookieConfig - Cookie配置"""
-
-    fields = {
-        "Values": fields.List(CookieUnitSchema()),
-    }
-
-
-class HeaderUnitSchema(schema.ResponseSchema):
-    """HeaderUnit - Header配置单元"""
-
-    fields = {
-        "Key": fields.Str(required=True, load_from="Key"),
-        "Value": fields.Str(required=True, load_from="Value"),
-    }
-
-
-class HeaderConfigSchema(schema.ResponseSchema):
-    """HeaderConfig - Header匹配配置"""
-
-    fields = {
-        "Values": fields.List(HeaderUnitSchema()),
-    }
-
-
-class MethodConfigSchema(schema.ResponseSchema):
-    """MethodConfig -"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class PathConfigV2Schema(schema.ResponseSchema):
-    """PathConfigV2 - 路径匹配配置V2"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class RemoveRespHeaderConfigSchema(schema.ResponseSchema):
-    """RemoveRespHeaderConfig -"""
-
-    fields = {
-        "Key": fields.Str(required=True, load_from="Key"),
-    }
-
-
-class RespRuleActionSchema(schema.ResponseSchema):
-    """RespRuleAction -"""
-
-    fields = {
-        "InsertRespHeaderConfig": InsertHeaderConfigSetSchema(),
-        "RemoveRespHeaderConfig": RemoveRespHeaderConfigSchema(),
-        "Type": fields.Str(required=True, load_from="Type"),
-    }
-
-
-class RespCodeConfigSchema(schema.ResponseSchema):
-    """RespCodeConfig -"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class RespRuleConditionSchema(schema.ResponseSchema):
-    """RespRuleCondition -"""
-
-    fields = {
-        "RespCodeConfig": RespCodeConfigSchema(),
-        "RespHeaderConfig": HeaderConfigSchema(),
-        "Type": fields.Str(required=True, load_from="Type"),
-    }
-
-
-class SecGroupInfoSchema(schema.ResponseSchema):
-    """SecGroupInfo - 安全组详细信息"""
-
-    fields = {
-        "Name": fields.Str(required=False, load_from="Name"),
-        "Priority": fields.Int(required=False, load_from="Priority"),
-        "SecgroupId": fields.Str(required=False, load_from="SecgroupId"),
-        "VPCId": fields.Str(required=False, load_from="VPCId"),
-    }
-
-
-class IPInfoSchema(schema.ResponseSchema):
-    """IPInfo - 绑定的IP信息"""
-
-    fields = {
-        "AddressType": fields.Str(required=False, load_from="AddressType"),
-        "Bandwidth": fields.Int(required=False, load_from="Bandwidth"),
-        "BandwidthType": fields.Int(required=False, load_from="BandwidthType"),
-        "IP": fields.Str(required=False, load_from="IP"),
-        "IPVersion": fields.Str(required=False, load_from="IPVersion"),
-        "Id": fields.Str(required=False, load_from="Id"),
-        "OperatorName": fields.Str(required=False, load_from="OperatorName"),
-    }
-
-
 class AccessLogConfigSetSchema(schema.ResponseSchema):
     """AccessLogConfigSet - （应用型专用）访问日志相关配置"""
 
@@ -443,6 +420,40 @@ class AccessLogConfigSetSchema(schema.ResponseSchema):
         "ULSTopic": fields.Str(required=False, load_from="ULSTopic"),
         "US3BucketName": fields.Str(required=False, load_from="US3BucketName"),
         "US3TokenId": fields.Str(required=False, load_from="US3TokenId"),
+    }
+
+
+class IPInfoSchema(schema.ResponseSchema):
+    """IPInfo - 绑定的IP信息"""
+
+    fields = {
+        "AddressType": fields.Str(required=False, load_from="AddressType"),
+        "Bandwidth": fields.Int(required=False, load_from="Bandwidth"),
+        "BandwidthType": fields.Int(required=False, load_from="BandwidthType"),
+        "IP": fields.Str(required=False, load_from="IP"),
+        "IPVersion": fields.Str(required=False, load_from="IPVersion"),
+        "Id": fields.Str(required=False, load_from="Id"),
+        "OperatorName": fields.Str(required=False, load_from="OperatorName"),
+    }
+
+
+class FirewallSetSchema(schema.ResponseSchema):
+    """FirewallSet - ulb防火墙信息"""
+
+    fields = {
+        "FirewallId": fields.Str(required=False, load_from="FirewallId"),
+        "FirewallName": fields.Str(required=False, load_from="FirewallName"),
+    }
+
+
+class SecGroupInfoSchema(schema.ResponseSchema):
+    """SecGroupInfo - 安全组详细信息"""
+
+    fields = {
+        "Name": fields.Str(required=False, load_from="Name"),
+        "Priority": fields.Int(required=False, load_from="Priority"),
+        "SecgroupId": fields.Str(required=False, load_from="SecgroupId"),
+        "VPCId": fields.Str(required=False, load_from="VPCId"),
     }
 
 
@@ -615,6 +626,58 @@ class TLSAndCiphersSchema(schema.ResponseSchema):
     }
 
 
+class PolicyBackendSetSchema(schema.ResponseSchema):
+    """PolicyBackendSet - 内容转发下rs详细信息"""
+
+    fields = {
+        "BackendId": fields.Str(required=False, load_from="BackendId"),
+        "ObjectId": fields.Str(required=False, load_from="ObjectId"),
+        "Port": fields.Int(required=False, load_from="Port"),
+        "PrivateIP": fields.Str(required=False, load_from="PrivateIP"),
+        "ResourceName": fields.Str(required=False, load_from="ResourceName"),
+        "ResourceType": fields.Str(required=False, load_from="ResourceType"),
+        "SubResourceId": fields.Str(required=False, load_from="SubResourceId"),
+        "SubResourceName": fields.Str(
+            required=False, load_from="SubResourceName"
+        ),
+        "SubResourceType": fields.Str(
+            required=False, load_from="SubResourceType"
+        ),
+    }
+
+
+class ULBPolicySetSchema(schema.ResponseSchema):
+    """ULBPolicySet - 内容转发详细列表"""
+
+    fields = {
+        "BackendSet": fields.List(PolicyBackendSetSchema()),
+        "DomainMatchMode": fields.Str(
+            required=False, load_from="DomainMatchMode"
+        ),
+        "Match": fields.Str(required=False, load_from="Match"),
+        "PolicyId": fields.Str(required=False, load_from="PolicyId"),
+        "PolicyPriority": fields.Int(
+            required=False, load_from="PolicyPriority"
+        ),
+        "PolicyType": fields.Str(required=False, load_from="PolicyType"),
+        "TotalCount": fields.Int(required=False, load_from="TotalCount"),
+        "Type": fields.Str(required=False, load_from="Type"),
+        "VServerId": fields.Str(required=False, load_from="VServerId"),
+    }
+
+
+class ULBIPSetSchema(schema.ResponseSchema):
+    """ULBIPSet - DescribeULB"""
+
+    fields = {
+        "Bandwidth": fields.Int(required=False, load_from="Bandwidth"),
+        "BandwidthType": fields.Int(required=False, load_from="BandwidthType"),
+        "EIP": fields.Str(required=False, load_from="EIP"),
+        "EIPId": fields.Str(required=False, load_from="EIPId"),
+        "OperatorName": fields.Str(required=False, load_from="OperatorName"),
+    }
+
+
 class ULBBackendSetSchema(schema.ResponseSchema):
     """ULBBackendSet - DescribeULB"""
 
@@ -641,38 +704,6 @@ class ULBBackendSetSchema(schema.ResponseSchema):
     }
 
 
-class PolicyBackendSetSchema(schema.ResponseSchema):
-    """PolicyBackendSet - 内容转发下rs详细信息"""
-
-    fields = {
-        "BackendId": fields.Str(required=False, load_from="BackendId"),
-        "ObjectId": fields.Str(required=False, load_from="ObjectId"),
-        "Port": fields.Int(required=False, load_from="Port"),
-        "PrivateIP": fields.Str(required=False, load_from="PrivateIP"),
-        "ResourceName": fields.Str(required=False, load_from="ResourceName"),
-        "ResourceType": fields.Str(required=False, load_from="ResourceType"),
-        "SubResourceId": fields.Str(required=False, load_from="SubResourceId"),
-        "SubResourceName": fields.Str(
-            required=False, load_from="SubResourceName"
-        ),
-        "SubResourceType": fields.Str(
-            required=False, load_from="SubResourceType"
-        ),
-    }
-
-
-class ULBIPSetSchema(schema.ResponseSchema):
-    """ULBIPSet - DescribeULB"""
-
-    fields = {
-        "Bandwidth": fields.Int(required=False, load_from="Bandwidth"),
-        "BandwidthType": fields.Int(required=False, load_from="BandwidthType"),
-        "EIP": fields.Str(required=False, load_from="EIP"),
-        "EIPId": fields.Str(required=False, load_from="EIPId"),
-        "OperatorName": fields.Str(required=False, load_from="OperatorName"),
-    }
-
-
 class BindSecurityPolicySchema(schema.ResponseSchema):
     """BindSecurityPolicy - VServer绑定的安全策略组信息"""
 
@@ -688,26 +719,6 @@ class BindSecurityPolicySchema(schema.ResponseSchema):
             required=False, load_from="SecurityPolicyType"
         ),
         "TLSVersion": fields.Str(required=False, load_from="TLSVersion"),
-    }
-
-
-class ULBPolicySetSchema(schema.ResponseSchema):
-    """ULBPolicySet - 内容转发详细列表"""
-
-    fields = {
-        "BackendSet": fields.List(PolicyBackendSetSchema()),
-        "DomainMatchMode": fields.Str(
-            required=False, load_from="DomainMatchMode"
-        ),
-        "Match": fields.Str(required=False, load_from="Match"),
-        "PolicyId": fields.Str(required=False, load_from="PolicyId"),
-        "PolicyPriority": fields.Int(
-            required=False, load_from="PolicyPriority"
-        ),
-        "PolicyType": fields.Str(required=False, load_from="PolicyType"),
-        "TotalCount": fields.Int(required=False, load_from="TotalCount"),
-        "Type": fields.Str(required=False, load_from="Type"),
-        "VServerId": fields.Str(required=False, load_from="VServerId"),
     }
 
 
