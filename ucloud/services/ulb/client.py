@@ -242,12 +242,6 @@ class ULBClient(Client):
 
         **Request Model**
 
-        **CreateListenerParamStickinessConfig**
-        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效；限定字符长度：[0-255]
-        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现；默认值为：false
-        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值："ServerInsert" / "UserDefined"；默认值为：“ServerInsert”
-
-
         **CreateListenerParamHealthCheckConfig**
         - **Domain** (str) - （应用型专用）HTTP/GRPC检查域名
         - **DownCounts** (int) - （应用型专用）判定失败的连续次数
@@ -261,6 +255,12 @@ class ULBClient(Client):
         - **TimeOut** (int) - （应用型专用）超时时间，秒，必须小于Interval
         - **Type** (str) - 健康检查方式。应用型限定取值：“Port”/"HTTP/GRPC"，默认值：“Port”
         - **UpCounts** (int) - （应用型专用）判定成功的连续次数
+
+
+        **CreateListenerParamStickinessConfig**
+        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效；限定字符长度：[0-255]
+        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现；默认值为：false
+        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值："ServerInsert" / "UserDefined"；默认值为：“ServerInsert”
 
 
         """
@@ -306,14 +306,14 @@ class ULBClient(Client):
 
         **Request Model**
 
-        **CreateLoadBalancerParamSecGroups**
-        - **Priority** (int) - 安全组优先级
-        - **SecGroupId** (str) - 安全组id
-
-
         **CreateLoadBalancerParamLabelInfos**
         - **Key** (str) - 标签键
         - **Value** (str) - 标签值
+
+
+        **CreateLoadBalancerParamSecGroups**
+        - **Priority** (int) - 安全组优先级
+        - **SecGroupId** (str) - 安全组id
 
 
         """
@@ -386,17 +386,27 @@ class ULBClient(Client):
 
         **Request Model**
 
+        **CreateRuleParamRuleActionsForwardConfigTargets**
+        - **Id** (str) - 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
+        - **Weight** (int) - 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
+
+
+        **CreateRuleParamRuleActionsForwardConfig**
+        - **Targets** (list) - 见 **CreateRuleParamRuleActionsForwardConfigTargets** 模型定义
+
+
         **CreateRuleParamRuleActionsFixedResponseConfig**
         - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
         - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
 
 
-        **CreateRuleParamRuleActionsProxyBufferingConfig**
-        - **CloseProxyBuffering** (bool) - 关闭缓存
+        **CreateRuleParamRuleConditionsHostConfig**
+        - **MatchMode** (str) - 匹配方式。限定枚举值："Regular"/"Wildcard"，默认值："Regular"
+        - **Values** (list) - 取值。暂时只支持数组长度为1；取值需符合相关匹配方式的条件；域名匹配时必填
 
 
-        **CreateRuleParamRuleActionsRemoveHeaderConfig**
-        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+        **CreateRuleParamRuleConditionsPathConfig**
+        - **Values** (list) - 取值。暂时只支持数组长度为1；取值需符合相关条件；路径匹配时必填
 
 
         **CreateRuleParamRuleActionsCorsConfig**
@@ -408,23 +418,22 @@ class ULBClient(Client):
         - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
 
 
-        **CreateRuleParamRuleActionsForwardConfigTargets**
-        - **Id** (str) - 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
-        - **Weight** (int) - 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
+        **CreateRuleParamRuleActionsProxyBufferingConfig**
+        - **CloseProxyBuffering** (bool) - 关闭缓存
 
 
-        **CreateRuleParamRuleActionsForwardConfig**
-        - **Targets** (list) - 见 **CreateRuleParamRuleActionsForwardConfigTargets** 模型定义
+        **CreateRuleParamRuleActionsRemoveHeaderConfig**
+        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+
+
+        **CreateRuleParamRuleActionsBackendConnectionConfig**
+        - **EnablePersistentConnection** (bool) - 开启长连接
 
 
         **CreateRuleParamRuleActionsInsertHeaderConfig**
         - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
         - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
         - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-
-
-        **CreateRuleParamRuleActionsBackendConnectionConfig**
-        - **EnablePersistentConnection** (bool) - 开启长连接
 
 
         **CreateRuleParamRuleActions**
@@ -437,15 +446,6 @@ class ULBClient(Client):
         - **ProxyBufferingConfig** (dict) - 见 **CreateRuleParamRuleActionsProxyBufferingConfig** 模型定义
         - **RemoveHeaderConfig** (dict) - 见 **CreateRuleParamRuleActionsRemoveHeaderConfig** 模型定义
         - **Type** (str) - 动作类型。限定枚举值："Forward"、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"。只会处理 Type 对应的结构体。
-
-
-        **CreateRuleParamRuleConditionsHostConfig**
-        - **MatchMode** (str) - 匹配方式。限定枚举值："Regular"/"Wildcard"，默认值："Regular"
-        - **Values** (list) - 取值。暂时只支持数组长度为1；取值需符合相关匹配方式的条件；域名匹配时必填
-
-
-        **CreateRuleParamRuleConditionsPathConfig**
-        - **Values** (list) - 取值。暂时只支持数组长度为1；取值需符合相关条件；路径匹配时必填
 
 
         **CreateRuleParamRuleConditions**
@@ -879,8 +879,53 @@ class ULBClient(Client):
 
         **Response Model**
 
-        **ProxyBufferingConfig**
-        - **CloseProxyBuffering** (bool) - 关闭缓存
+        **RespCodeConfig**
+        - **Values** (list) -
+
+
+        **HeaderUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **HeaderConfig**
+        - **Values** (list) - 见 **HeaderUnit** 模型定义
+
+
+        **RespRuleCondition**
+        - **RespCodeConfig** (dict) - 见 **RespCodeConfig** 模型定义
+        - **RespHeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
+        - **Type** (str) - 匹配条件类型。限定枚举值：RespHeader,RespCode
+
+
+        **CookieUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **CookieConfig**
+        - **Values** (list) - 见 **CookieUnit** 模型定义
+
+
+        **MethodConfig**
+        - **Values** (list) -
+
+
+        **PathConfigV2**
+        - **Values** (list) -
+
+
+        **QueryUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **QueryStringConfig**
+        - **Values** (list) - 见 **QueryUnit** 模型定义
+
+
+        **SourceIpConfig**
+        - **Values** (list) -
 
 
         **HostConfigSet**
@@ -892,6 +937,44 @@ class ULBClient(Client):
         - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
 
 
+        **HostUnit**
+        - **Value** (str) -
+        - **ValueMatchMode** (str) - 仅支持Regular/Wildcard
+
+
+        **HostConfigV2**
+        - **Values** (list) - 见 **HostUnit** 模型定义
+
+
+        **RuleCondition**
+        - **CookieConfig** (dict) - 见 **CookieConfig** 模型定义
+        - **HeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
+        - **HostConfig** (dict) - 见 **HostConfigSet** 模型定义
+        - **HostConfigV2** (dict) - 见 **HostConfigV2** 模型定义
+        - **MethodConfig** (dict) - 见 **MethodConfig** 模型定义
+        - **PathConfig** (dict) - 见 **PathConfigSet** 模型定义
+        - **PathConfigV2** (dict) - 见 **PathConfigV2** 模型定义
+        - **QueryStringConfig** (dict) - 见 **QueryStringConfig** 模型定义
+        - **SourceIpConfig** (dict) - 见 **SourceIpConfig** 模型定义
+        - **Type** (str) - 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
+
+
+        **InsertHeaderConfigSet**
+        - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+        - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+        - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+
+
+        **RemoveRespHeaderConfig**
+        - **Key** (str) -
+
+
+        **RespRuleAction**
+        - **InsertRespHeaderConfig** (dict) - 见 **InsertHeaderConfigSet** 模型定义
+        - **RemoveRespHeaderConfig** (dict) - 见 **RemoveRespHeaderConfig** 模型定义
+        - **Type** (str) - 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+
+
         **CorsConfigSet**
         - **AllowCredentials** (str) - 是否允许携带凭证信息。取值：on：是。off：否。
         - **AllowHeaders** (list) - 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
@@ -899,11 +982,6 @@ class ULBClient(Client):
         - **AllowOrigin** (list) - 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
         - **ExposeHeaders** (list) - 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
         - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
-
-
-        **FixedResponseConfigSet**
-        - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
-        - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
 
 
         **ForwardTargetSet**
@@ -915,18 +993,21 @@ class ULBClient(Client):
         - **Targets** (list) - 见 **ForwardTargetSet** 模型定义
 
 
-        **InsertHeaderConfigSet**
-        - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-        - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-        - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-
-
-        **RemoveHeaderConfigSet**
-        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段: X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+        **ProxyBufferingConfig**
+        - **CloseProxyBuffering** (bool) - 关闭缓存
 
 
         **BackendConnectionConfig**
         - **EnablePersistentConnection** (bool) - 是否开启长连接
+
+
+        **FixedResponseConfigSet**
+        - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
+        - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
+
+
+        **RemoveHeaderConfigSet**
+        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段: X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
 
 
         **RuleAction**
@@ -941,33 +1022,22 @@ class ULBClient(Client):
         - **Type** (str) - 动作类型。限定枚举值：Forward、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"
 
 
-        **RuleCondition**
-        - **HostConfig** (dict) - 见 **HostConfigSet** 模型定义
-        - **PathConfig** (dict) - 见 **PathConfigSet** 模型定义
-        - **Type** (str) - 匹配条件类型。限定枚举值：Host，Path
-
-
         **Rule**
+        - **Direction** (str) - 转发规则方向
         - **IsDefault** (bool) - 是否为默认转发规则
+        - **Order** (int) - 转发规则优先级
         - **Pass** (bool) - 当转发的服务节点为空时，规则是否忽略
         - **RuleActions** (list) - 见 **RuleAction** 模型定义
         - **RuleConditions** (list) - 见 **RuleCondition** 模型定义
         - **RuleId** (str) - 转发规则的ID
+        - **RuleRespActions** (list) - 见 **RespRuleAction** 模型定义
+        - **RuleRespConditions** (list) - 见 **RespRuleCondition** 模型定义
 
 
-        **Target**
-        - **Enabled** (bool) - 服务节点是否启用
-        - **Id** (str) - 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
-        - **IsBackup** (bool) - 服务节点是否为备节点
-        - **Port** (int) - 服务节点的端口
-        - **ResourceIP** (str) - 服务节点的IP
-        - **ResourceId** (str) - 服务节点的资源ID
-        - **ResourceName** (str) - 服务节点的资源名称
-        - **ResourceType** (str) - 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
-        - **State** (str) - 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
-        - **SubnetId** (str) - 服务节点的子网资源ID
-        - **VPCId** (str) - 服务节点的VPC资源ID
-        - **Weight** (int) - 服务节点的权重。仅在加权轮询算法时有效
+        **StickinessConfigSet**
+        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
+        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
+        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
 
 
         **Certificate**
@@ -990,10 +1060,19 @@ class ULBClient(Client):
         - **UpCounts** (int) - （应用型专用）判定成功的连续次数
 
 
-        **StickinessConfigSet**
-        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
-        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
-        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
+        **Target**
+        - **Enabled** (bool) - 服务节点是否启用
+        - **Id** (str) - 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
+        - **IsBackup** (bool) - 服务节点是否为备节点
+        - **Port** (int) - 服务节点的端口
+        - **ResourceIP** (str) - 服务节点的IP
+        - **ResourceId** (str) - 服务节点的资源ID
+        - **ResourceName** (str) - 服务节点的资源名称
+        - **ResourceType** (str) - 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
+        - **State** (str) - 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
+        - **SubnetId** (str) - 服务节点的子网资源ID
+        - **VPCId** (str) - 服务节点的VPC资源ID
+        - **Weight** (int) - 服务节点的权重。仅在加权轮询算法时有效
 
 
         **Listener**
@@ -1054,6 +1133,97 @@ class ULBClient(Client):
 
         **Response Model**
 
+        **RespCodeConfig**
+        - **Values** (list) -
+
+
+        **HeaderUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **HeaderConfig**
+        - **Values** (list) - 见 **HeaderUnit** 模型定义
+
+
+        **RespRuleCondition**
+        - **RespCodeConfig** (dict) - 见 **RespCodeConfig** 模型定义
+        - **RespHeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
+        - **Type** (str) - 匹配条件类型。限定枚举值：RespHeader,RespCode
+
+
+        **BackendConnectionConfig**
+        - **EnablePersistentConnection** (bool) - 是否开启长连接
+
+
+        **InsertHeaderConfigSet**
+        - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+        - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+        - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+
+
+        **ProxyBufferingConfig**
+        - **CloseProxyBuffering** (bool) - 关闭缓存
+
+
+        **CorsConfigSet**
+        - **AllowCredentials** (str) - 是否允许携带凭证信息。取值：on：是。off：否。
+        - **AllowHeaders** (list) - 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+        - **AllowMethods** (list) - 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
+        - **AllowOrigin** (list) - 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
+        - **ExposeHeaders** (list) - 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+        - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
+
+
+        **QueryUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **QueryStringConfig**
+        - **Values** (list) - 见 **QueryUnit** 模型定义
+
+
+        **AccessLogConfigSet**
+        - **ContentType** (str) - （应用型专用）日志内容格式，space,json;
+        - **Destination** (str) - （应用型专用）上传访问日志的目标；us3,elasticsearch,logstash,kafka,uls
+        - **DestinationAddrs** (str) - （应用型专用）日志上传目标地址；仅对elasticsearch,logstash,kafka生效，最多支持五个
+        - **EnableAggregate** (bool) - （应用型专用）是否开启日志聚合功能
+        - **EnableCustomLog** (bool) - （应用型专用）是否开启自定义日志功能
+        - **Enabled** (bool) - （应用型专用）是否开启访问日志记录功能
+        - **Frequency** (int) - （应用型专用）日志聚合频率
+        - **Params** (list) - （应用型专用）日志参数列表
+        - **Topic** (str) - （应用型专用）kafka topic；仅对kafka生效
+        - **ULSTopic** (str) - （应用型专用）uls topic；仅对上传目标为uls生效
+        - **US3BucketName** (str) - （应用型专用）用于存储访问日志的bucket
+        - **US3TokenId** (str) - （应用型专用）上传访问日志到bucket所需的token
+
+
+        **RemoveRespHeaderConfig**
+        - **Key** (str) -
+
+
+        **RespRuleAction**
+        - **InsertRespHeaderConfig** (dict) - 见 **InsertHeaderConfigSet** 模型定义
+        - **RemoveRespHeaderConfig** (dict) - 见 **RemoveRespHeaderConfig** 模型定义
+        - **Type** (str) - 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+
+
+        **ForwardTargetSet**
+        - **Id** (str) - 服务节点的标识ID
+        - **Weight** (int) - 权重。仅监听器负载均衡算法是加权轮询是有效；取值范围[1-100]，默认值为1
+
+
+        **Certificate**
+        - **IsDefault** (bool) - 是否为默认证书
+        - **SSLId** (str) - 证书ID
+
+
+        **HostConfigSet**
+        - **MatchMode** (str) - 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
+        - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+
+
         **HealthCheckConfigSet**
         - **Domain** (str) - （应用型专用）HTTP检查域名。 当Type为HTTP/GRPC时，此字段有意义，代表HTTP检查域名
         - **DownCounts** (int) - （应用型专用）判定失败的连续次数
@@ -1069,90 +1239,17 @@ class ULBClient(Client):
         - **UpCounts** (int) - （应用型专用）判定成功的连续次数
 
 
-        **RespCodeConfig**
-        - **Values** (list) -
-
-
-        **HeaderUnit**
-        - **Key** (str) -
-        - **Value** (str) -
-
-
-        **HeaderConfig**
-        - **Values** (list) - 见 **HeaderUnit** 模型定义
-
-
-        **BackendConnectionConfig**
-        - **EnablePersistentConnection** (bool) - 是否开启长连接
-
-
-        **HostUnit**
-        - **Value** (str) -
-        - **ValueMatchMode** (str) - 仅支持Regular/Wildcard
-
-
-        **StickinessConfigSet**
-        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
-        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
-        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
-
-
-        **Target**
-        - **Enabled** (bool) - 服务节点是否启用
-        - **Id** (str) - 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
-        - **IsBackup** (bool) - 服务节点是否为备节点
-        - **Port** (int) - 服务节点的端口
-        - **ResourceIP** (str) - 服务节点的IP
-        - **ResourceId** (str) - 服务节点的资源ID
-        - **ResourceName** (str) - 服务节点的资源名称
-        - **ResourceType** (str) - 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
-        - **State** (str) - 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
-        - **SubnetId** (str) - 服务节点的子网资源ID
-        - **VPCId** (str) - 服务节点的VPC资源ID
-        - **Weight** (int) - 服务节点的权重。仅在加权轮询算法时有效
-
-
-        **RespRuleCondition**
-        - **RespCodeConfig** (dict) - 见 **RespCodeConfig** 模型定义
-        - **RespHeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
-        - **Type** (str) - 匹配条件类型。限定枚举值：RespHeader,RespCode
-
-
-        **ForwardTargetSet**
-        - **Id** (str) - 服务节点的标识ID
-        - **Weight** (int) - 权重。仅监听器负载均衡算法是加权轮询是有效；取值范围[1-100]，默认值为1
-
-
-        **ForwardConfigSet**
-        - **Targets** (list) - 见 **ForwardTargetSet** 模型定义
-
-
-        **InsertHeaderConfigSet**
-        - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
-        - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
-        - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-
-
-        **ProxyBufferingConfig**
-        - **CloseProxyBuffering** (bool) - 关闭缓存
-
-
         **RemoveHeaderConfigSet**
         - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段: X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
-
-
-        **CorsConfigSet**
-        - **AllowCredentials** (str) - 是否允许携带凭证信息。取值：on：是。off：否。
-        - **AllowHeaders** (list) - 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-        - **AllowMethods** (list) - 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
-        - **AllowOrigin** (list) - 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
-        - **ExposeHeaders** (list) - 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-        - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
 
 
         **FixedResponseConfigSet**
         - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
         - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
+
+
+        **ForwardConfigSet**
+        - **Targets** (list) - 见 **ForwardTargetSet** 模型定义
 
 
         **RuleAction**
@@ -1184,6 +1281,11 @@ class ULBClient(Client):
         - **Values** (list) - 见 **CookieUnit** 模型定义
 
 
+        **HostUnit**
+        - **Value** (str) -
+        - **ValueMatchMode** (str) - 仅支持Regular/Wildcard
+
+
         **HostConfigV2**
         - **Values** (list) - 见 **HostUnit** 模型定义
 
@@ -1194,20 +1296,6 @@ class ULBClient(Client):
 
         **PathConfigV2**
         - **Values** (list) -
-
-
-        **QueryUnit**
-        - **Key** (str) -
-        - **Value** (str) -
-
-
-        **QueryStringConfig**
-        - **Values** (list) - 见 **QueryUnit** 模型定义
-
-
-        **HostConfigSet**
-        - **MatchMode** (str) - 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
-        - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
 
 
         **RuleCondition**
@@ -1223,16 +1311,6 @@ class ULBClient(Client):
         - **Type** (str) - 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
 
 
-        **RemoveRespHeaderConfig**
-        - **Key** (str) -
-
-
-        **RespRuleAction**
-        - **InsertRespHeaderConfig** (dict) - 见 **InsertHeaderConfigSet** 模型定义
-        - **RemoveRespHeaderConfig** (dict) - 见 **RemoveRespHeaderConfig** 模型定义
-        - **Type** (str) - 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
-
-
         **Rule**
         - **Direction** (str) - 转发规则方向
         - **IsDefault** (bool) - 是否为默认转发规则
@@ -1245,9 +1323,25 @@ class ULBClient(Client):
         - **RuleRespConditions** (list) - 见 **RespRuleCondition** 模型定义
 
 
-        **Certificate**
-        - **IsDefault** (bool) - 是否为默认证书
-        - **SSLId** (str) - 证书ID
+        **StickinessConfigSet**
+        - **CookieName** (str) - （应用型专用）自定义Cookie。当StickinessType取值"UserDefined"时有效
+        - **Enabled** (bool) - 是否开启会话保持功能。应用型负载均衡实例基于Cookie实现
+        - **Type** (str) - （应用型专用）Cookie处理方式。限定枚举值： ServerInsert -> 自动生成KEY；UserDefined -> 用户自定义KEY
+
+
+        **Target**
+        - **Enabled** (bool) - 服务节点是否启用
+        - **Id** (str) - 服务节点的标识ID。为ALB/NLB中使用，与资源自身ID无关，可用于UpdateTargetsAttribute/RemoveTargets
+        - **IsBackup** (bool) - 服务节点是否为备节点
+        - **Port** (int) - 服务节点的端口
+        - **ResourceIP** (str) - 服务节点的IP
+        - **ResourceId** (str) - 服务节点的资源ID
+        - **ResourceName** (str) - 服务节点的资源名称
+        - **ResourceType** (str) - 服务节点的类型。限定枚举值：UHost -> 云主机，UNI -> 虚拟网卡，UPM -> 物理云主机，IP ->  IP类型； 默认值："UHost"； 非IP类型，如果该资源有多个IP，将只能添加主IP； 非IP类型，展示时，会显示相关资源信息，IP类型只展示IP信息。 在相关资源被删除时，非IP类型会把相关资源从lb中剔除，IP类型不保证这个逻辑
+        - **State** (str) - 服务节点的健康检查状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康
+        - **SubnetId** (str) - 服务节点的子网资源ID
+        - **VPCId** (str) - 服务节点的VPC资源ID
+        - **Weight** (int) - 服务节点的权重。仅在加权轮询算法时有效
 
 
         **Listener**
@@ -1277,21 +1371,6 @@ class ULBClient(Client):
         - **Priority** (int) - 优先级
         - **SecgroupId** (str) - 安全组id
         - **VPCId** (str) - 安全组所属vpc id
-
-
-        **AccessLogConfigSet**
-        - **ContentType** (str) - （应用型专用）日志内容格式，space,json;
-        - **Destination** (str) - （应用型专用）上传访问日志的目标；us3,elasticsearch,logstash,kafka,uls
-        - **DestinationAddrs** (str) - （应用型专用）日志上传目标地址；仅对elasticsearch,logstash,kafka生效，最多支持五个
-        - **EnableAggregate** (bool) - （应用型专用）是否开启日志聚合功能
-        - **EnableCustomLog** (bool) - （应用型专用）是否开启自定义日志功能
-        - **Enabled** (bool) - （应用型专用）是否开启访问日志记录功能
-        - **Frequency** (int) - （应用型专用）日志聚合频率
-        - **Params** (list) - （应用型专用）日志参数列表
-        - **Topic** (str) - （应用型专用）kafka topic；仅对kafka生效
-        - **ULSTopic** (str) - （应用型专用）uls topic；仅对上传目标为uls生效
-        - **US3BucketName** (str) - （应用型专用）用于存储访问日志的bucket
-        - **US3TokenId** (str) - （应用型专用）上传访问日志到bucket所需的token
 
 
         **FirewallSet**
@@ -1364,18 +1443,79 @@ class ULBClient(Client):
 
         **Response Model**
 
+        **HostUnit**
+        - **Value** (str) -
+        - **ValueMatchMode** (str) - 仅支持Regular/Wildcard
+
+
+        **HostConfigV2**
+        - **Values** (list) - 见 **HostUnit** 模型定义
+
+
+        **PathConfigV2**
+        - **Values** (list) -
+
+
+        **SourceIpConfig**
+        - **Values** (list) -
+
+
+        **CookieUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **HostConfigSet**
+        - **MatchMode** (str) - 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
+        - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+
+
         **InsertHeaderConfigSet**
         - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
         - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
         - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
 
 
-        **ProxyBufferingConfig**
-        - **CloseProxyBuffering** (bool) - 关闭缓存
+        **RemoveRespHeaderConfig**
+        - **Key** (str) -
+
+
+        **RespRuleAction**
+        - **InsertRespHeaderConfig** (dict) - 见 **InsertHeaderConfigSet** 模型定义
+        - **RemoveRespHeaderConfig** (dict) - 见 **RemoveRespHeaderConfig** 模型定义
+        - **Type** (str) - 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+
+
+        **RespCodeConfig**
+        - **Values** (list) -
+
+
+        **HeaderUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **HeaderConfig**
+        - **Values** (list) - 见 **HeaderUnit** 模型定义
+
+
+        **RespRuleCondition**
+        - **RespCodeConfig** (dict) - 见 **RespCodeConfig** 模型定义
+        - **RespHeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
+        - **Type** (str) - 匹配条件类型。限定枚举值：RespHeader,RespCode
 
 
         **BackendConnectionConfig**
         - **EnablePersistentConnection** (bool) - 是否开启长连接
+
+
+        **CorsConfigSet**
+        - **AllowCredentials** (str) - 是否允许携带凭证信息。取值：on：是。off：否。
+        - **AllowHeaders** (list) - 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+        - **AllowMethods** (list) - 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
+        - **AllowOrigin** (list) - 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
+        - **ExposeHeaders** (list) - 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
+        - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
 
 
         **FixedResponseConfigSet**
@@ -1392,13 +1532,8 @@ class ULBClient(Client):
         - **Targets** (list) - 见 **ForwardTargetSet** 模型定义
 
 
-        **CorsConfigSet**
-        - **AllowCredentials** (str) - 是否允许携带凭证信息。取值：on：是。off：否。
-        - **AllowHeaders** (list) - 允许跨域的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-        - **AllowMethods** (list) - 选择跨域访问时允许的 HTTP 方法。取值：GETPOSTPUTDELETEHEADOPTIONSPATCH
-        - **AllowOrigin** (list) - 允许的访问来源列表。支持只配置一个元素*，或配置一个或多个值。单个值必须以http://或者https://开头，后边加一个正确的域名或一级泛域名。（例：http://*.test.abc.example.com）单个值可以不加端口，也可以指定端口，端口范围：1~65535。最多支持5个值
-        - **ExposeHeaders** (list) - 允许暴露的 Header 列表。支持配置为*或配置一个或多个 value 值。单个 value 值只允许包含大小写字母、数字，不能以下划线（_）和短划线（-）开头或结尾，最大长度限制为 32 个字符。最多支持20个值
-        - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
+        **ProxyBufferingConfig**
+        - **CloseProxyBuffering** (bool) - 关闭缓存
 
 
         **RemoveHeaderConfigSet**
@@ -1417,27 +1552,50 @@ class ULBClient(Client):
         - **Type** (str) - 动作类型。限定枚举值：Forward、"InsertHeader"、"Cors"、"FixedResponse"、"RemoveHeader"
 
 
-        **HostConfigSet**
-        - **MatchMode** (str) - 匹配方式。限定枚举值：Regular-正则，Wildcard-泛域名； 默认值：Regular
-        - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+        **QueryUnit**
+        - **Key** (str) -
+        - **Value** (str) -
+
+
+        **QueryStringConfig**
+        - **Values** (list) - 见 **QueryUnit** 模型定义
 
 
         **PathConfigSet**
         - **Values** (list) - 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
 
 
+        **CookieConfig**
+        - **Values** (list) - 见 **CookieUnit** 模型定义
+
+
+        **MethodConfig**
+        - **Values** (list) -
+
+
         **RuleCondition**
+        - **CookieConfig** (dict) - 见 **CookieConfig** 模型定义
+        - **HeaderConfig** (dict) - 见 **HeaderConfig** 模型定义
         - **HostConfig** (dict) - 见 **HostConfigSet** 模型定义
+        - **HostConfigV2** (dict) - 见 **HostConfigV2** 模型定义
+        - **MethodConfig** (dict) - 见 **MethodConfig** 模型定义
         - **PathConfig** (dict) - 见 **PathConfigSet** 模型定义
-        - **Type** (str) - 匹配条件类型。限定枚举值：Host，Path
+        - **PathConfigV2** (dict) - 见 **PathConfigV2** 模型定义
+        - **QueryStringConfig** (dict) - 见 **QueryStringConfig** 模型定义
+        - **SourceIpConfig** (dict) - 见 **SourceIpConfig** 模型定义
+        - **Type** (str) - 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
 
 
         **Rule**
+        - **Direction** (str) - 转发规则方向
         - **IsDefault** (bool) - 是否为默认转发规则
+        - **Order** (int) - 转发规则优先级
         - **Pass** (bool) - 当转发的服务节点为空时，规则是否忽略
         - **RuleActions** (list) - 见 **RuleAction** 模型定义
         - **RuleConditions** (list) - 见 **RuleCondition** 模型定义
         - **RuleId** (str) - 转发规则的ID
+        - **RuleRespActions** (list) - 见 **RespRuleAction** 模型定义
+        - **RuleRespConditions** (list) - 见 **RespRuleCondition** 模型定义
 
 
         """
@@ -1718,22 +1876,12 @@ class ULBClient(Client):
         - **OperatorName** (str) - 弹性IP的运营商信息，枚举值为：  Bgp：BGP IP International：国际IP
 
 
-        **ULBBackendSet**
-        - **BackendId** (str) - 后端资源实例的Id
-        - **Enabled** (int) - 后端提供服务的实例启用与否，枚举值：0 禁用 1 启用
-        - **IsBackup** (int) - 是否为backup，只有当vserver的Backup属性为1时才会有此字段，说明：0：主rs1：备rs
-        - **Port** (int) - 后端提供服务的端口
-        - **PrivateIP** (str) - 后端提供服务的内网IP
-        - **ResourceId** (str) - 资源实例的资源Id
-        - **ResourceName** (str) - 资源实例的资源名称
-        - **ResourceType** (str) - 资源实例的类型
-        - **Status** (int) - 后端提供服务的实例运行状态，枚举值：0健康检查健康状态 1 健康检查异常
-        - **SubResourceId** (str) - 资源绑定的虚拟网卡实例的资源Id
-        - **SubResourceName** (str) - 资源绑定的虚拟网卡实例的资源名称
-        - **SubResourceType** (str) - 资源绑定的虚拟网卡实例的类型
-        - **SubnetId** (str) - 后端提供服务的资源所在的子网的ID
-        - **VPCId** (str) - 后端服务器所在的VPC
-        - **Weight** (int) - 后端RS权重（在加权轮询算法下有效）
+        **BindSecurityPolicy**
+        - **SSLCiphers** (list) - 加密套件
+        - **SecurityPolicyId** (str) - 安全策略组ID
+        - **SecurityPolicyName** (str) - 安全策略组名称
+        - **SecurityPolicyType** (int) - 安全策略类型 0：预定义 1：自定义
+        - **TLSVersion** (str) - TLS最低版本
 
 
         **SSLBindedTargetSet**
@@ -1741,6 +1889,21 @@ class ULBClient(Client):
         - **ULBName** (str) - ULB实例的名称
         - **VServerId** (str) - SSL证书绑定到的VServer的资源ID
         - **VServerName** (str) - 对应的VServer的名字
+
+
+        **ULBSSLSet**
+        - **BindedTargetSet** (list) - 见 **SSLBindedTargetSet** 模型定义
+        - **CreateTime** (int) - SSL证书的创建时间
+        - **Domains** (str) - USSL证书平台的域名,只有当SSLSource为1时才出现
+        - **HashValue** (str) - SSL证书的HASH值
+        - **NotAfter** (int) - 证书过期时间,只有当SSLSource为1时才出现
+        - **NotBefore** (int) - 证书颁发时间,只有当SSLSource为1时才出现
+        - **SSLContent** (str) - SSL证书的内容
+        - **SSLId** (str) - SSL证书的Id
+        - **SSLName** (str) - SSL证书的名字
+        - **SSLSource** (int) - SSL证书来源，SSL证书来源，0代表证书来自于ULB平台，1代表证书来自于USSL平台
+        - **SSLType** (str) - SSL证书类型，暂时只有 Pem 一种类型
+        - **USSLId** (str) - USSL证书平台的编号,只有当SSLSource为1时才出现
 
 
         **PolicyBackendSet**
@@ -1767,32 +1930,22 @@ class ULBClient(Client):
         - **VServerId** (str) - 所属VServerId
 
 
-        **BindSecurityPolicy**
-        - **SSLCiphers** (list) - 加密套件
-        - **SecurityPolicyId** (str) - 安全策略组ID
-        - **SecurityPolicyName** (str) - 安全策略组名称
-        - **SecurityPolicyType** (int) - 安全策略类型 0：预定义 1：自定义
-        - **TLSVersion** (str) - TLS最低版本
-
-
-        **FirewallSet**
-        - **FirewallId** (str) - 防火墙ID
-        - **FirewallName** (str) - 防火墙名称
-
-
-        **ULBSSLSet**
-        - **BindedTargetSet** (list) - 见 **SSLBindedTargetSet** 模型定义
-        - **CreateTime** (int) - SSL证书的创建时间
-        - **Domains** (str) - USSL证书平台的域名,只有当SSLSource为1时才出现
-        - **HashValue** (str) - SSL证书的HASH值
-        - **NotAfter** (int) - 证书过期时间,只有当SSLSource为1时才出现
-        - **NotBefore** (int) - 证书颁发时间,只有当SSLSource为1时才出现
-        - **SSLContent** (str) - SSL证书的内容
-        - **SSLId** (str) - SSL证书的Id
-        - **SSLName** (str) - SSL证书的名字
-        - **SSLSource** (int) - SSL证书来源，SSL证书来源，0代表证书来自于ULB平台，1代表证书来自于USSL平台
-        - **SSLType** (str) - SSL证书类型，暂时只有 Pem 一种类型
-        - **USSLId** (str) - USSL证书平台的编号,只有当SSLSource为1时才出现
+        **ULBBackendSet**
+        - **BackendId** (str) - 后端资源实例的Id
+        - **Enabled** (int) - 后端提供服务的实例启用与否，枚举值：0 禁用 1 启用
+        - **IsBackup** (int) - 是否为backup，只有当vserver的Backup属性为1时才会有此字段，说明：0：主rs1：备rs
+        - **Port** (int) - 后端提供服务的端口
+        - **PrivateIP** (str) - 后端提供服务的内网IP
+        - **ResourceId** (str) - 资源实例的资源Id
+        - **ResourceName** (str) - 资源实例的资源名称
+        - **ResourceType** (str) - 资源实例的类型
+        - **Status** (int) - 后端提供服务的实例运行状态，枚举值：0健康检查健康状态 1 健康检查异常
+        - **SubResourceId** (str) - 资源绑定的虚拟网卡实例的资源Id
+        - **SubResourceName** (str) - 资源绑定的虚拟网卡实例的资源名称
+        - **SubResourceType** (str) - 资源绑定的虚拟网卡实例的类型
+        - **SubnetId** (str) - 后端提供服务的资源所在的子网的ID
+        - **VPCId** (str) - 后端服务器所在的VPC
+        - **Weight** (int) - 后端RS权重（在加权轮询算法下有效）
 
 
         **ULBVServerSet**
@@ -1825,6 +1978,11 @@ class ULBClient(Client):
         - **BucketName** (str) - ulb日志上传的bucket
         - **TokenID** (str) - 上传到bucket使用的token的tokenid
         - **TokenName** (str) - bucket的token名称
+
+
+        **FirewallSet**
+        - **FirewallId** (str) - 防火墙ID
+        - **FirewallName** (str) - 防火墙名称
 
 
         **ULBSet**
@@ -1885,11 +2043,6 @@ class ULBClient(Client):
 
         **Response Model**
 
-        **FirewallSet**
-        - **FirewallId** (str) - 防火墙ID
-        - **FirewallName** (str) - 防火墙名称
-
-
         **ULBIPSet**
         - **Bandwidth** (int) - 弹性IP的带宽值（暂未对外开放）
         - **BandwidthType** (int) - 弹性IP的带宽类型，枚举值：1 表示是共享带宽，0 普通带宽类型（暂未对外开放）
@@ -1902,6 +2055,11 @@ class ULBClient(Client):
         - **BucketName** (str) - ulb日志上传的bucket
         - **TokenID** (str) - 上传到bucket使用的token的tokenid
         - **TokenName** (str) - bucket的token名称
+
+
+        **FirewallSet**
+        - **FirewallId** (str) - 防火墙ID
+        - **FirewallName** (str) - 防火墙名称
 
 
         **ULBSimpleSet**
@@ -1961,6 +2119,36 @@ class ULBClient(Client):
 
         **Response Model**
 
+        **SSLBindedTargetSet**
+        - **ULBId** (str) - VServer 所属的ULB实例的资源ID
+        - **ULBName** (str) - ULB实例的名称
+        - **VServerId** (str) - SSL证书绑定到的VServer的资源ID
+        - **VServerName** (str) - 对应的VServer的名字
+
+
+        **ULBSSLSet**
+        - **BindedTargetSet** (list) - 见 **SSLBindedTargetSet** 模型定义
+        - **CreateTime** (int) - SSL证书的创建时间
+        - **Domains** (str) - USSL证书平台的域名,只有当SSLSource为1时才出现
+        - **HashValue** (str) - SSL证书的HASH值
+        - **NotAfter** (int) - 证书过期时间,只有当SSLSource为1时才出现
+        - **NotBefore** (int) - 证书颁发时间,只有当SSLSource为1时才出现
+        - **SSLContent** (str) - SSL证书的内容
+        - **SSLId** (str) - SSL证书的Id
+        - **SSLName** (str) - SSL证书的名字
+        - **SSLSource** (int) - SSL证书来源，SSL证书来源，0代表证书来自于ULB平台，1代表证书来自于USSL平台
+        - **SSLType** (str) - SSL证书类型，暂时只有 Pem 一种类型
+        - **USSLId** (str) - USSL证书平台的编号,只有当SSLSource为1时才出现
+
+
+        **BindSecurityPolicy**
+        - **SSLCiphers** (list) - 加密套件
+        - **SecurityPolicyId** (str) - 安全策略组ID
+        - **SecurityPolicyName** (str) - 安全策略组名称
+        - **SecurityPolicyType** (int) - 安全策略类型 0：预定义 1：自定义
+        - **TLSVersion** (str) - TLS最低版本
+
+
         **PolicyBackendSet**
         - **BackendId** (str) - 所添加的后端资源在ULB中的对象ID，（为ULB系统中使用，与资源自身ID无关
         - **ObjectId** (str) - 后端资源的对象ID
@@ -1983,36 +2171,6 @@ class ULBClient(Client):
         - **TotalCount** (int) - 默认内容转发类型下返回当前rs总数
         - **Type** (str) - 内容转发匹配字段的类型，枚举值：Domain -> 域名；Path -> 路径； 默认内容转发类型下为空
         - **VServerId** (str) - 所属VServerId
-
-
-        **BindSecurityPolicy**
-        - **SSLCiphers** (list) - 加密套件
-        - **SecurityPolicyId** (str) - 安全策略组ID
-        - **SecurityPolicyName** (str) - 安全策略组名称
-        - **SecurityPolicyType** (int) - 安全策略类型 0：预定义 1：自定义
-        - **TLSVersion** (str) - TLS最低版本
-
-
-        **SSLBindedTargetSet**
-        - **ULBId** (str) - VServer 所属的ULB实例的资源ID
-        - **ULBName** (str) - ULB实例的名称
-        - **VServerId** (str) - SSL证书绑定到的VServer的资源ID
-        - **VServerName** (str) - 对应的VServer的名字
-
-
-        **ULBSSLSet**
-        - **BindedTargetSet** (list) - 见 **SSLBindedTargetSet** 模型定义
-        - **CreateTime** (int) - SSL证书的创建时间
-        - **Domains** (str) - USSL证书平台的域名,只有当SSLSource为1时才出现
-        - **HashValue** (str) - SSL证书的HASH值
-        - **NotAfter** (int) - 证书过期时间,只有当SSLSource为1时才出现
-        - **NotBefore** (int) - 证书颁发时间,只有当SSLSource为1时才出现
-        - **SSLContent** (str) - SSL证书的内容
-        - **SSLId** (str) - SSL证书的Id
-        - **SSLName** (str) - SSL证书的名字
-        - **SSLSource** (int) - SSL证书来源，SSL证书来源，0代表证书来自于ULB平台，1代表证书来自于USSL平台
-        - **SSLType** (str) - SSL证书类型，暂时只有 Pem 一种类型
-        - **USSLId** (str) - USSL证书平台的编号,只有当SSLSource为1时才出现
 
 
         **ULBBackendSet**
@@ -2447,17 +2605,8 @@ class ULBClient(Client):
 
         **Request Model**
 
-        **UpdateRuleAttributeParamRuleActionsFixedResponseConfig**
-        - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
-        - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
-
-
-        **UpdateRuleAttributeParamRuleActionsBackendConnectionConfig**
-        - **EnablePersistentConnection** (bool) - 开启长连接
-
-
-        **UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig**
-        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
+        **UpdateRuleAttributeParamRuleActionsProxyBufferingConfig**
+        - **CloseProxyBuffering** (bool) - 关闭缓存
 
 
         **UpdateRuleAttributeParamRuleConditionsHostConfig**
@@ -2465,9 +2614,8 @@ class ULBClient(Client):
         - **Values** (list) - 取值。暂时只支持数组长度为1；取值需符合相关匹配方式的条件；修改域名匹配时必填
 
 
-        **UpdateRuleAttributeParamRuleActionsForwardConfigTargets**
-        - **Id** (str) - 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
-        - **Weight** (int) - 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
+        **UpdateRuleAttributeParamRuleActionsBackendConnectionConfig**
+        - **EnablePersistentConnection** (bool) - 开启长连接
 
 
         **UpdateRuleAttributeParamRuleActionsCorsConfig**
@@ -2479,18 +2627,28 @@ class ULBClient(Client):
         - **MaxAge** (int) - 预检请求在浏览器的最大缓存时间，单位：秒。取值范围：-1~172800。
 
 
+        **UpdateRuleAttributeParamRuleActionsFixedResponseConfig**
+        - **Content** (str) - 返回的固定内容。最大支持存储 1 KB，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。
+        - **HttpCode** (int) - 返回的 HTTP 响应码，仅支持 2xx、4xx、5xx 数字，x 为任意数字。
+
+
+        **UpdateRuleAttributeParamRuleActionsForwardConfigTargets**
+        - **Id** (str) - 转发的后端服务节点的标识ID。限定在监听器的服务节点池里；数组长度可以是0；转发服务节点配置的数组长度不为0时，Id必填
+        - **Weight** (int) - 转发的后端服务节点的权重。仅监听器负载均衡算法是加权轮询是有效
+
+
         **UpdateRuleAttributeParamRuleActionsForwardConfig**
         - **Targets** (list) - 见 **UpdateRuleAttributeParamRuleActionsForwardConfigTargets** 模型定义
+
+
+        **UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig**
+        - **Key** (str) - 删除的 header 字段名称，目前只能删除以下几个默认配置的字段X-Real-IP、X-Forwarded-For、X-Forwarded-Proto、X-Forwarded-SrcPort
 
 
         **UpdateRuleAttributeParamRuleActionsInsertHeaderConfig**
         - **Key** (str) - 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
         - **Value** (str) - 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
         - **ValueType** (str) - 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
-
-
-        **UpdateRuleAttributeParamRuleActionsProxyBufferingConfig**
-        - **CloseProxyBuffering** (bool) - 关闭缓存
 
 
         **UpdateRuleAttributeParamRuleActions**

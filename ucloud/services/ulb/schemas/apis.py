@@ -174,16 +174,6 @@ API: CreateListener
 """
 
 
-class CreateListenerParamStickinessConfigSchema(schema.RequestSchema):
-    """CreateListenerParamStickinessConfig -"""
-
-    fields = {
-        "CookieName": fields.Str(required=False, dump_to="CookieName"),
-        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
-        "Type": fields.Str(required=False, dump_to="Type"),
-    }
-
-
 class CreateListenerParamHealthCheckConfigSchema(schema.RequestSchema):
     """CreateListenerParamHealthCheckConfig -"""
 
@@ -200,6 +190,16 @@ class CreateListenerParamHealthCheckConfigSchema(schema.RequestSchema):
         "TimeOut": fields.Int(required=False, dump_to="TimeOut"),
         "Type": fields.Str(required=False, dump_to="Type"),
         "UpCounts": fields.Int(required=False, dump_to="UpCounts"),
+    }
+
+
+class CreateListenerParamStickinessConfigSchema(schema.RequestSchema):
+    """CreateListenerParamStickinessConfig -"""
+
+    fields = {
+        "CookieName": fields.Str(required=False, dump_to="CookieName"),
+        "Enabled": fields.Bool(required=False, dump_to="Enabled"),
+        "Type": fields.Str(required=False, dump_to="Type"),
     }
 
 
@@ -255,21 +255,21 @@ API: CreateLoadBalancer
 """
 
 
-class CreateLoadBalancerParamSecGroupsSchema(schema.RequestSchema):
-    """CreateLoadBalancerParamSecGroups -"""
-
-    fields = {
-        "Priority": fields.Int(required=False, dump_to="Priority"),
-        "SecGroupId": fields.Str(required=False, dump_to="SecGroupId"),
-    }
-
-
 class CreateLoadBalancerParamLabelInfosSchema(schema.RequestSchema):
     """CreateLoadBalancerParamLabelInfos -"""
 
     fields = {
         "Key": fields.Str(required=False, dump_to="Key"),
         "Value": fields.Str(required=False, dump_to="Value"),
+    }
+
+
+class CreateLoadBalancerParamSecGroupsSchema(schema.RequestSchema):
+    """CreateLoadBalancerParamSecGroups -"""
+
+    fields = {
+        "Priority": fields.Int(required=False, dump_to="Priority"),
+        "SecGroupId": fields.Str(required=False, dump_to="SecGroupId"),
     }
 
 
@@ -344,12 +344,65 @@ API: CreateRule
 """
 
 
+class CreateRuleParamRuleActionsForwardConfigTargetsSchema(
+    schema.RequestSchema
+):
+    """CreateRuleParamRuleActionsForwardConfigTargets -"""
+
+    fields = {
+        "Id": fields.Str(required=False, dump_to="Id"),
+        "Weight": fields.Int(required=False, dump_to="Weight"),
+    }
+
+
+class CreateRuleParamRuleActionsForwardConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleActionsForwardConfig -"""
+
+    fields = {
+        "Targets": fields.List(
+            CreateRuleParamRuleActionsForwardConfigTargetsSchema()
+        ),
+    }
+
+
 class CreateRuleParamRuleActionsFixedResponseConfigSchema(schema.RequestSchema):
     """CreateRuleParamRuleActionsFixedResponseConfig -"""
 
     fields = {
         "Content": fields.Str(required=False, dump_to="Content"),
         "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
+    }
+
+
+class CreateRuleParamRuleConditionsHostConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleConditionsHostConfig -"""
+
+    fields = {
+        "MatchMode": fields.Str(required=False, dump_to="MatchMode"),
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class CreateRuleParamRuleConditionsPathConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleConditionsPathConfig -"""
+
+    fields = {
+        "Values": fields.List(fields.Str()),
+    }
+
+
+class CreateRuleParamRuleActionsCorsConfigSchema(schema.RequestSchema):
+    """CreateRuleParamRuleActionsCorsConfig -"""
+
+    fields = {
+        "AllowCredentials": fields.Str(
+            required=False, dump_to="AllowCredentials"
+        ),
+        "AllowHeaders": fields.List(fields.Str()),
+        "AllowMethods": fields.List(fields.Str()),
+        "AllowOrigin": fields.List(fields.Str()),
+        "ExposeHeaders": fields.List(fields.Str()),
+        "MaxAge": fields.Int(required=False, dump_to="MaxAge"),
     }
 
 
@@ -373,38 +426,14 @@ class CreateRuleParamRuleActionsRemoveHeaderConfigSchema(schema.RequestSchema):
     }
 
 
-class CreateRuleParamRuleActionsCorsConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleActionsCorsConfig -"""
-
-    fields = {
-        "AllowCredentials": fields.Str(
-            required=False, dump_to="AllowCredentials"
-        ),
-        "AllowHeaders": fields.List(fields.Str()),
-        "AllowMethods": fields.List(fields.Str()),
-        "AllowOrigin": fields.List(fields.Str()),
-        "ExposeHeaders": fields.List(fields.Str()),
-        "MaxAge": fields.Int(required=False, dump_to="MaxAge"),
-    }
-
-
-class CreateRuleParamRuleActionsForwardConfigTargetsSchema(
+class CreateRuleParamRuleActionsBackendConnectionConfigSchema(
     schema.RequestSchema
 ):
-    """CreateRuleParamRuleActionsForwardConfigTargets -"""
+    """CreateRuleParamRuleActionsBackendConnectionConfig -"""
 
     fields = {
-        "Id": fields.Str(required=False, dump_to="Id"),
-        "Weight": fields.Int(required=False, dump_to="Weight"),
-    }
-
-
-class CreateRuleParamRuleActionsForwardConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleActionsForwardConfig -"""
-
-    fields = {
-        "Targets": fields.List(
-            CreateRuleParamRuleActionsForwardConfigTargetsSchema()
+        "EnablePersistentConnection": fields.Bool(
+            required=False, dump_to="EnablePersistentConnection"
         ),
     }
 
@@ -416,18 +445,6 @@ class CreateRuleParamRuleActionsInsertHeaderConfigSchema(schema.RequestSchema):
         "Key": fields.Str(required=False, dump_to="Key"),
         "Value": fields.Str(required=False, dump_to="Value"),
         "ValueType": fields.Str(required=False, dump_to="ValueType"),
-    }
-
-
-class CreateRuleParamRuleActionsBackendConnectionConfigSchema(
-    schema.RequestSchema
-):
-    """CreateRuleParamRuleActionsBackendConnectionConfig -"""
-
-    fields = {
-        "EnablePersistentConnection": fields.Bool(
-            required=False, dump_to="EnablePersistentConnection"
-        ),
     }
 
 
@@ -458,23 +475,6 @@ class CreateRuleParamRuleActionsSchema(schema.RequestSchema):
             required=False, dump_to="RemoveHeaderConfig"
         ),
         "Type": fields.Str(required=True, dump_to="Type"),
-    }
-
-
-class CreateRuleParamRuleConditionsHostConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleConditionsHostConfig -"""
-
-    fields = {
-        "MatchMode": fields.Str(required=False, dump_to="MatchMode"),
-        "Values": fields.List(fields.Str()),
-    }
-
-
-class CreateRuleParamRuleConditionsPathConfigSchema(schema.RequestSchema):
-    """CreateRuleParamRuleConditionsPathConfig -"""
-
-    fields = {
-        "Values": fields.List(fields.Str()),
     }
 
 
@@ -1603,36 +1603,15 @@ API: UpdateRuleAttribute
 """
 
 
-class UpdateRuleAttributeParamRuleActionsFixedResponseConfigSchema(
+class UpdateRuleAttributeParamRuleActionsProxyBufferingConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleActionsFixedResponseConfig -"""
+    """UpdateRuleAttributeParamRuleActionsProxyBufferingConfig -"""
 
     fields = {
-        "Content": fields.Str(required=False, dump_to="Content"),
-        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
-    }
-
-
-class UpdateRuleAttributeParamRuleActionsBackendConnectionConfigSchema(
-    schema.RequestSchema
-):
-    """UpdateRuleAttributeParamRuleActionsBackendConnectionConfig -"""
-
-    fields = {
-        "EnablePersistentConnection": fields.Bool(
-            required=False, dump_to="EnablePersistentConnection"
+        "CloseProxyBuffering": fields.Bool(
+            required=False, dump_to="CloseProxyBuffering"
         ),
-    }
-
-
-class UpdateRuleAttributeParamRuleActionsRemoveHeaderConfigSchema(
-    schema.RequestSchema
-):
-    """UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig -"""
-
-    fields = {
-        "Key": fields.Str(required=False, dump_to="Key"),
     }
 
 
@@ -1647,14 +1626,15 @@ class UpdateRuleAttributeParamRuleConditionsHostConfigSchema(
     }
 
 
-class UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema(
+class UpdateRuleAttributeParamRuleActionsBackendConnectionConfigSchema(
     schema.RequestSchema
 ):
-    """UpdateRuleAttributeParamRuleActionsForwardConfigTargets -"""
+    """UpdateRuleAttributeParamRuleActionsBackendConnectionConfig -"""
 
     fields = {
-        "Id": fields.Str(required=False, dump_to="Id"),
-        "Weight": fields.Int(required=False, dump_to="Weight"),
+        "EnablePersistentConnection": fields.Bool(
+            required=False, dump_to="EnablePersistentConnection"
+        ),
     }
 
 
@@ -1673,6 +1653,28 @@ class UpdateRuleAttributeParamRuleActionsCorsConfigSchema(schema.RequestSchema):
     }
 
 
+class UpdateRuleAttributeParamRuleActionsFixedResponseConfigSchema(
+    schema.RequestSchema
+):
+    """UpdateRuleAttributeParamRuleActionsFixedResponseConfig -"""
+
+    fields = {
+        "Content": fields.Str(required=False, dump_to="Content"),
+        "HttpCode": fields.Int(required=False, dump_to="HttpCode"),
+    }
+
+
+class UpdateRuleAttributeParamRuleActionsForwardConfigTargetsSchema(
+    schema.RequestSchema
+):
+    """UpdateRuleAttributeParamRuleActionsForwardConfigTargets -"""
+
+    fields = {
+        "Id": fields.Str(required=False, dump_to="Id"),
+        "Weight": fields.Int(required=False, dump_to="Weight"),
+    }
+
+
 class UpdateRuleAttributeParamRuleActionsForwardConfigSchema(
     schema.RequestSchema
 ):
@@ -1685,6 +1687,16 @@ class UpdateRuleAttributeParamRuleActionsForwardConfigSchema(
     }
 
 
+class UpdateRuleAttributeParamRuleActionsRemoveHeaderConfigSchema(
+    schema.RequestSchema
+):
+    """UpdateRuleAttributeParamRuleActionsRemoveHeaderConfig -"""
+
+    fields = {
+        "Key": fields.Str(required=False, dump_to="Key"),
+    }
+
+
 class UpdateRuleAttributeParamRuleActionsInsertHeaderConfigSchema(
     schema.RequestSchema
 ):
@@ -1694,18 +1706,6 @@ class UpdateRuleAttributeParamRuleActionsInsertHeaderConfigSchema(
         "Key": fields.Str(required=False, dump_to="Key"),
         "Value": fields.Str(required=False, dump_to="Value"),
         "ValueType": fields.Str(required=False, dump_to="ValueType"),
-    }
-
-
-class UpdateRuleAttributeParamRuleActionsProxyBufferingConfigSchema(
-    schema.RequestSchema
-):
-    """UpdateRuleAttributeParamRuleActionsProxyBufferingConfig -"""
-
-    fields = {
-        "CloseProxyBuffering": fields.Bool(
-            required=False, dump_to="CloseProxyBuffering"
-        ),
     }
 
 
