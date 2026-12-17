@@ -253,22 +253,6 @@ class CreateUHostInstanceParamNetworkInterfaceEIPGlobalSSHSchema(
     }
 
 
-class CreateUHostInstanceParamVolumesSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamVolumes -"""
-
-    fields = {}
-
-
-class CreateUHostInstanceParamDisksCustomBackupSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamDisksCustomBackup -"""
-
-    fields = {
-        "Day": fields.Str(required=False, dump_to="Day"),
-        "Hour": fields.Str(required=False, dump_to="Hour"),
-        "Journal": fields.Str(required=False, dump_to="Journal"),
-    }
-
-
 class CreateUHostInstanceParamNetworkInterfaceEIPSchema(schema.RequestSchema):
     """CreateUHostInstanceParamNetworkInterfaceEIP -"""
 
@@ -287,25 +271,13 @@ class CreateUHostInstanceParamNetworkInterfaceEIPSchema(schema.RequestSchema):
     }
 
 
-class CreateUHostInstanceParamNetworkInterfaceSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamNetworkInterface -"""
+class CreateUHostInstanceParamDisksCustomBackupSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamDisksCustomBackup -"""
 
     fields = {
-        "CreateCernetIp": fields.Bool(required=False, dump_to="CreateCernetIp"),
-        "EIP": CreateUHostInstanceParamNetworkInterfaceEIPSchema(
-            required=False, dump_to="EIP"
-        ),
-        "IPv6": CreateUHostInstanceParamNetworkInterfaceIPv6Schema(
-            required=False, dump_to="IPv6"
-        ),
-    }
-
-
-class CreateUHostInstanceParamFeaturesSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamFeatures -"""
-
-    fields = {
-        "UNI": fields.Bool(required=False, dump_to="UNI"),
+        "Day": fields.Str(required=False, dump_to="Day"),
+        "Hour": fields.Str(required=False, dump_to="Hour"),
+        "Journal": fields.Str(required=False, dump_to="Journal"),
     }
 
 
@@ -343,6 +315,34 @@ class CreateUHostInstanceParamLabelsSchema(schema.RequestSchema):
     fields = {
         "Key": fields.Str(required=False, dump_to="Key"),
         "Value": fields.Str(required=False, dump_to="Value"),
+    }
+
+
+class CreateUHostInstanceParamVolumesSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamVolumes -"""
+
+    fields = {}
+
+
+class CreateUHostInstanceParamFeaturesSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamFeatures -"""
+
+    fields = {
+        "UNI": fields.Bool(required=False, dump_to="UNI"),
+    }
+
+
+class CreateUHostInstanceParamNetworkInterfaceSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamNetworkInterface -"""
+
+    fields = {
+        "CreateCernetIp": fields.Bool(required=False, dump_to="CreateCernetIp"),
+        "EIP": CreateUHostInstanceParamNetworkInterfaceEIPSchema(
+            required=False, dump_to="EIP"
+        ),
+        "IPv6": CreateUHostInstanceParamNetworkInterfaceIPv6Schema(
+            required=False, dump_to="IPv6"
+        ),
     }
 
 
@@ -900,6 +900,12 @@ API: GetUHostInstancePrice
 """
 
 
+class GetUHostInstancePriceParamVolumesSchema(schema.RequestSchema):
+    """GetUHostInstancePriceParamVolumes -"""
+
+    fields = {}
+
+
 class GetUHostInstancePriceParamDisksSchema(schema.RequestSchema):
     """GetUHostInstancePriceParamDisks -"""
 
@@ -909,12 +915,6 @@ class GetUHostInstancePriceParamDisksSchema(schema.RequestSchema):
         "Size": fields.Int(required=True, dump_to="Size"),
         "Type": fields.Str(required=True, dump_to="Type"),
     }
-
-
-class GetUHostInstancePriceParamVolumesSchema(schema.RequestSchema):
-    """GetUHostInstancePriceParamVolumes -"""
-
-    fields = {}
 
 
 class GetUHostInstancePriceRequestSchema(schema.RequestSchema):
