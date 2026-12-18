@@ -41,6 +41,14 @@ API: CheckUHostResourceCapacity
 """
 
 
+class CheckUHostResourceCapacityParamFeaturesSchema(schema.RequestSchema):
+    """CheckUHostResourceCapacityParamFeatures -"""
+
+    fields = {
+        "UNI": fields.Bool(required=False, dump_to="UNI"),
+    }
+
+
 class CheckUHostResourceCapacityParamDisksCustomBackupSchema(
     schema.RequestSchema
 ):
@@ -67,14 +75,6 @@ class CheckUHostResourceCapacityParamDisksSchema(schema.RequestSchema):
         "Size": fields.Int(required=True, dump_to="Size"),
         "SnapshotId": fields.Str(required=False, dump_to="SnapshotId"),
         "Type": fields.Str(required=True, dump_to="Type"),
-    }
-
-
-class CheckUHostResourceCapacityParamFeaturesSchema(schema.RequestSchema):
-    """CheckUHostResourceCapacityParamFeatures -"""
-
-    fields = {
-        "UNI": fields.Bool(required=False, dump_to="UNI"),
     }
 
 
@@ -230,6 +230,22 @@ API: CreateUHostInstance
 """
 
 
+class CreateUHostInstanceParamVolumesSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamVolumes -"""
+
+    fields = {}
+
+
+class CreateUHostInstanceParamDisksCustomBackupSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamDisksCustomBackup -"""
+
+    fields = {
+        "Day": fields.Str(required=False, dump_to="Day"),
+        "Hour": fields.Str(required=False, dump_to="Hour"),
+        "Journal": fields.Str(required=False, dump_to="Journal"),
+    }
+
+
 class CreateUHostInstanceParamNetworkInterfaceIPv6Schema(schema.RequestSchema):
     """CreateUHostInstanceParamNetworkInterfaceIPv6 -"""
 
@@ -253,31 +269,20 @@ class CreateUHostInstanceParamNetworkInterfaceEIPGlobalSSHSchema(
     }
 
 
-class CreateUHostInstanceParamNetworkInterfaceEIPSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamNetworkInterfaceEIP -"""
+class CreateUHostInstanceParamFeaturesSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamFeatures -"""
 
     fields = {
-        "Bandwidth": fields.Int(required=False, dump_to="Bandwidth"),
-        "CouponId": fields.Str(required=False, dump_to="CouponId"),
-        "ExistEIPId": fields.Str(required=False, dump_to="ExistEIPId"),
-        "GlobalSSH": CreateUHostInstanceParamNetworkInterfaceEIPGlobalSSHSchema(
-            required=False, dump_to="GlobalSSH"
-        ),  # Deprecated, will be removed at 1.0
-        "OperatorName": fields.Str(required=False, dump_to="OperatorName"),
-        "PayMode": fields.Str(required=False, dump_to="PayMode"),
-        "ShareBandwidthId": fields.Str(
-            required=False, dump_to="ShareBandwidthId"
-        ),
+        "UNI": fields.Bool(required=False, dump_to="UNI"),
     }
 
 
-class CreateUHostInstanceParamDisksCustomBackupSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamDisksCustomBackup -"""
+class CreateUHostInstanceParamSecGroupIdSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamSecGroupId -"""
 
     fields = {
-        "Day": fields.Str(required=False, dump_to="Day"),
-        "Hour": fields.Str(required=False, dump_to="Hour"),
-        "Journal": fields.Str(required=False, dump_to="Journal"),
+        "Id": fields.Str(required=False, dump_to="Id"),
+        "Priority": fields.Int(required=False, dump_to="Priority"),
     }
 
 
@@ -300,15 +305,6 @@ class CreateUHostInstanceParamDisksSchema(schema.RequestSchema):
     }
 
 
-class CreateUHostInstanceParamSecGroupIdSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamSecGroupId -"""
-
-    fields = {
-        "Id": fields.Str(required=False, dump_to="Id"),
-        "Priority": fields.Int(required=False, dump_to="Priority"),
-    }
-
-
 class CreateUHostInstanceParamLabelsSchema(schema.RequestSchema):
     """CreateUHostInstanceParamLabels -"""
 
@@ -318,17 +314,21 @@ class CreateUHostInstanceParamLabelsSchema(schema.RequestSchema):
     }
 
 
-class CreateUHostInstanceParamVolumesSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamVolumes -"""
-
-    fields = {}
-
-
-class CreateUHostInstanceParamFeaturesSchema(schema.RequestSchema):
-    """CreateUHostInstanceParamFeatures -"""
+class CreateUHostInstanceParamNetworkInterfaceEIPSchema(schema.RequestSchema):
+    """CreateUHostInstanceParamNetworkInterfaceEIP -"""
 
     fields = {
-        "UNI": fields.Bool(required=False, dump_to="UNI"),
+        "Bandwidth": fields.Int(required=False, dump_to="Bandwidth"),
+        "CouponId": fields.Str(required=False, dump_to="CouponId"),
+        "ExistEIPId": fields.Str(required=False, dump_to="ExistEIPId"),
+        "GlobalSSH": CreateUHostInstanceParamNetworkInterfaceEIPGlobalSSHSchema(
+            required=False, dump_to="GlobalSSH"
+        ),  # Deprecated, will be removed at 1.0
+        "OperatorName": fields.Str(required=False, dump_to="OperatorName"),
+        "PayMode": fields.Str(required=False, dump_to="PayMode"),
+        "ShareBandwidthId": fields.Str(
+            required=False, dump_to="ShareBandwidthId"
+        ),
     }
 
 
@@ -900,12 +900,6 @@ API: GetUHostInstancePrice
 """
 
 
-class GetUHostInstancePriceParamVolumesSchema(schema.RequestSchema):
-    """GetUHostInstancePriceParamVolumes -"""
-
-    fields = {}
-
-
 class GetUHostInstancePriceParamDisksSchema(schema.RequestSchema):
     """GetUHostInstancePriceParamDisks -"""
 
@@ -915,6 +909,12 @@ class GetUHostInstancePriceParamDisksSchema(schema.RequestSchema):
         "Size": fields.Int(required=True, dump_to="Size"),
         "Type": fields.Str(required=True, dump_to="Type"),
     }
+
+
+class GetUHostInstancePriceParamVolumesSchema(schema.RequestSchema):
+    """GetUHostInstancePriceParamVolumes -"""
+
+    fields = {}
 
 
 class GetUHostInstancePriceRequestSchema(schema.RequestSchema):

@@ -30,14 +30,51 @@ class KeyPairSchema(schema.ResponseSchema):
     }
 
 
-class DataDiskInfoSchema(schema.ResponseSchema):
-    """DataDiskInfo - 数据盘信息"""
+class CollectionSchema(schema.ResponseSchema):
+    """Collection - CPU和内存可支持的规格"""
 
     fields = {
-        "BackupMode": fields.List(fields.Str()),
-        "Features": fields.List(fields.Str()),
-        "MaximalSize": fields.Int(required=False, load_from="MaximalSize"),
-        "MinimalSize": fields.Int(required=False, load_from="MinimalSize"),
+        "Cpu": fields.Int(required=False, load_from="Cpu"),
+        "Memory": fields.List(fields.Int()),
+        "MinimalCpuPlatform": fields.List(fields.Str()),
+    }
+
+
+class CpuPlatformWithModelsSchema(schema.ResponseSchema):
+    """CpuPlatformWithModels -"""
+
+    fields = {
+        "CpuFrequency": fields.Str(required=False, load_from="CpuFrequency"),
+        "CpuModels": fields.List(fields.Str()),
+        "Name": fields.Str(required=False, load_from="Name"),
+    }
+
+
+class CpuPlatformsSchema(schema.ResponseSchema):
+    """CpuPlatforms - CPU平台信息"""
+
+    fields = {
+        "Amd": fields.List(fields.Str()),
+        "Ampere": fields.List(fields.Str()),
+        "Intel": fields.List(fields.Str()),
+    }
+
+
+class FeatureModesSchema(schema.ResponseSchema):
+    """FeatureModes - 可以支持的模式类别"""
+
+    fields = {
+        "MinimalCpuPlatform": fields.List(fields.Str()),
+        "Name": fields.Str(required=False, load_from="Name"),
+        "RelatedToImageFeature": fields.List(fields.Str()),
+    }
+
+
+class FeaturesSchema(schema.ResponseSchema):
+    """Features - 虚机可支持的特性"""
+
+    fields = {
+        "Modes": fields.List(FeatureModesSchema()),
         "Name": fields.Str(required=False, load_from="Name"),
     }
 
@@ -49,6 +86,18 @@ class BootDiskInfoSchema(schema.ResponseSchema):
         "Features": fields.List(fields.Str()),
         "InstantResize": fields.Bool(required=False, load_from="InstantResize"),
         "MaximalSize": fields.Int(required=False, load_from="MaximalSize"),
+        "Name": fields.Str(required=False, load_from="Name"),
+    }
+
+
+class DataDiskInfoSchema(schema.ResponseSchema):
+    """DataDiskInfo - 数据盘信息"""
+
+    fields = {
+        "BackupMode": fields.List(fields.Str()),
+        "Features": fields.List(fields.Str()),
+        "MaximalSize": fields.Int(required=False, load_from="MaximalSize"),
+        "MinimalSize": fields.Int(required=False, load_from="MinimalSize"),
         "Name": fields.Str(required=False, load_from="Name"),
     }
 
@@ -72,52 +121,13 @@ class GraphicsMemorySchema(schema.ResponseSchema):
     }
 
 
-class CpuPlatformsSchema(schema.ResponseSchema):
-    """CpuPlatforms - CPU平台信息"""
-
-    fields = {
-        "Amd": fields.List(fields.Str()),
-        "Ampere": fields.List(fields.Str()),
-        "Intel": fields.List(fields.Str()),
-    }
-
-
-class PerformanceSchema(schema.ResponseSchema):
-    """Performance - GPU的性能指标"""
-
-    fields = {
-        "Rate": fields.Int(required=False, load_from="Rate"),
-        "Value": fields.Float(required=False, load_from="Value"),
-    }
-
-
-class CpuPlatformWithModelsSchema(schema.ResponseSchema):
-    """CpuPlatformWithModels -"""
+class UHostFamilySchema(schema.ResponseSchema):
+    """UHostFamily -"""
 
     fields = {
         "CpuFrequency": fields.Str(required=False, load_from="CpuFrequency"),
-        "CpuModels": fields.List(fields.Str()),
+        "CpuPlatforms": fields.List(CpuPlatformWithModelsSchema()),
         "Name": fields.Str(required=False, load_from="Name"),
-    }
-
-
-class FeatureModesSchema(schema.ResponseSchema):
-    """FeatureModes - 可以支持的模式类别"""
-
-    fields = {
-        "MinimalCpuPlatform": fields.List(fields.Str()),
-        "Name": fields.Str(required=False, load_from="Name"),
-        "RelatedToImageFeature": fields.List(fields.Str()),
-    }
-
-
-class CollectionSchema(schema.ResponseSchema):
-    """Collection - CPU和内存可支持的规格"""
-
-    fields = {
-        "Cpu": fields.Int(required=False, load_from="Cpu"),
-        "Memory": fields.List(fields.Int()),
-        "MinimalCpuPlatform": fields.List(fields.Str()),
     }
 
 
@@ -130,22 +140,12 @@ class MachineSizesSchema(schema.ResponseSchema):
     }
 
 
-class FeaturesSchema(schema.ResponseSchema):
-    """Features - 虚机可支持的特性"""
+class PerformanceSchema(schema.ResponseSchema):
+    """Performance - GPU的性能指标"""
 
     fields = {
-        "Modes": fields.List(FeatureModesSchema()),
-        "Name": fields.Str(required=False, load_from="Name"),
-    }
-
-
-class UHostFamilySchema(schema.ResponseSchema):
-    """UHostFamily -"""
-
-    fields = {
-        "CpuFrequency": fields.Str(required=False, load_from="CpuFrequency"),
-        "CpuPlatforms": fields.List(CpuPlatformWithModelsSchema()),
-        "Name": fields.Str(required=False, load_from="Name"),
+        "Rate": fields.Int(required=False, load_from="Rate"),
+        "Value": fields.Float(required=False, load_from="Value"),
     }
 
 
@@ -170,13 +170,14 @@ class AvailableInstanceTypesSchema(schema.ResponseSchema):
     }
 
 
-class FamiliesGpuTypeSchema(schema.ResponseSchema):
-    """FamiliesGpuType -"""
+class CpuPlatformStatusSchema(schema.ResponseSchema):
+    """CpuPlatformStatus -"""
 
     fields = {
-        "GraphicsMemory": GraphicsMemorySchema(),
         "Name": fields.Str(required=False, load_from="Name"),
-        "Performance": PerformanceSchema(),
+        "OperationStatus": fields.Str(
+            required=False, load_from="OperationStatus"
+        ),
     }
 
 
@@ -211,6 +212,23 @@ class FamiliesBootDiskInfoSchema(schema.ResponseSchema):
     }
 
 
+class FrequencySchema(schema.ResponseSchema):
+    """Frequency - 频率"""
+
+    fields = {
+        "Value": fields.Float(required=False, load_from="Value"),
+    }
+
+
+class NameFrequencySchema(schema.ResponseSchema):
+    """NameFrequency - 名称及频率"""
+
+    fields = {
+        "Frequency": FrequencySchema(),
+        "Name": fields.Str(required=False, load_from="Name"),
+    }
+
+
 class FamiliesDataDiskInfoSchema(schema.ResponseSchema):
     """FamiliesDataDiskInfo - 数据盘信息"""
 
@@ -235,31 +253,13 @@ class FamiliesDisksSchema(schema.ResponseSchema):
     }
 
 
-class FrequencySchema(schema.ResponseSchema):
-    """Frequency - 频率"""
+class FamiliesGpuTypeSchema(schema.ResponseSchema):
+    """FamiliesGpuType -"""
 
     fields = {
-        "Value": fields.Float(required=False, load_from="Value"),
-    }
-
-
-class NameFrequencySchema(schema.ResponseSchema):
-    """NameFrequency - 名称及频率"""
-
-    fields = {
-        "Frequency": FrequencySchema(),
+        "GraphicsMemory": GraphicsMemorySchema(),
         "Name": fields.Str(required=False, load_from="Name"),
-    }
-
-
-class CpuPlatformStatusSchema(schema.ResponseSchema):
-    """CpuPlatformStatus -"""
-
-    fields = {
-        "Name": fields.Str(required=False, load_from="Name"),
-        "OperationStatus": fields.Str(
-            required=False, load_from="OperationStatus"
-        ),
+        "Performance": PerformanceSchema(),
     }
 
 
@@ -373,14 +373,6 @@ class UHostKeyPairSchema(schema.ResponseSchema):
     }
 
 
-class SpotAttributeSchema(schema.ResponseSchema):
-    """SpotAttribute - 竞价实例属性"""
-
-    fields = {
-        "RecycleTime": fields.Int(required=False, load_from="RecycleTime"),
-    }
-
-
 class UHostIPSetSchema(schema.ResponseSchema):
     """UHostIPSet - DescribeUHostInstance"""
 
@@ -401,6 +393,16 @@ class UHostIPSetSchema(schema.ResponseSchema):
     }
 
 
+class UDSetUDHostAttributeSchema(schema.ResponseSchema):
+    """UDSetUDHostAttribute - 私有专区对应的宿主机属性"""
+
+    fields = {
+        "HostBinding": fields.Bool(required=False, load_from="HostBinding"),
+        "UDHostId": fields.Str(required=False, load_from="UDHostId"),
+        "UDSetId": fields.Str(required=False, load_from="UDSetId"),
+    }
+
+
 class UHostDiskSetSchema(schema.ResponseSchema):
     """UHostDiskSet - DescribeUHostInstance"""
 
@@ -417,13 +419,11 @@ class UHostDiskSetSchema(schema.ResponseSchema):
     }
 
 
-class UDSetUDHostAttributeSchema(schema.ResponseSchema):
-    """UDSetUDHostAttribute - 私有专区对应的宿主机属性"""
+class SpotAttributeSchema(schema.ResponseSchema):
+    """SpotAttribute - 竞价实例属性"""
 
     fields = {
-        "HostBinding": fields.Bool(required=False, load_from="HostBinding"),
-        "UDHostId": fields.Str(required=False, load_from="UDHostId"),
-        "UDSetId": fields.Str(required=False, load_from="UDSetId"),
+        "RecycleTime": fields.Int(required=False, load_from="RecycleTime"),
     }
 
 
