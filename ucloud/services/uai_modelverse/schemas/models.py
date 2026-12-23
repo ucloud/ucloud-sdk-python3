@@ -14,12 +14,34 @@ class BatchCreateUMInferAPIKeySchema(schema.ResponseSchema):
     }
 
 
+class BatchUpdateAPIKeyResultSchema(schema.ResponseSchema):
+    """BatchUpdateAPIKeyResult - 更新apikey结果"""
+
+    fields = {
+        "KeyId": fields.Str(required=False, load_from="KeyId"),
+        "Success": fields.Bool(required=False, load_from="Success"),
+    }
+
+
+class BatchUpdateUMInferApikeyResultSchema(schema.ResponseSchema):
+    """BatchUpdateUMInferApikeyResult - 批量更新apikey最终结果"""
+
+    fields = {
+        "FailedCount": fields.Int(required=False, load_from="FailedCount"),
+        "Results": fields.List(BatchUpdateAPIKeyResultSchema()),
+        "SuccessCount": fields.Int(required=False, load_from="SuccessCount"),
+    }
+
+
 class APIKeySchema(schema.ResponseSchema):
     """APIKey - apikey"""
 
     fields = {
         "ChannelId": fields.Int(required=False, load_from="ChannelId"),
         "CreateTime": fields.Int(required=False, load_from="CreateTime"),
+        "CreatorUserName": fields.Str(
+            required=False, load_from="CreatorUserName"
+        ),
         "DailyLimitAmount": fields.Str(
             required=False, load_from="DailyLimitAmount"
         ),
@@ -36,6 +58,7 @@ class APIKeySchema(schema.ResponseSchema):
         "InferenceLogEnabled": fields.Int(
             required=True, load_from="InferenceLogEnabled"
         ),
+        "IsOwner": fields.Int(required=False, load_from="IsOwner"),
         "Key": fields.Str(required=False, load_from="Key"),
         "KeyId": fields.Str(required=False, load_from="KeyId"),
         "ModelAccessMode": fields.Str(
@@ -54,6 +77,13 @@ class APIKeySchema(schema.ResponseSchema):
         "OrganizationId": fields.Int(
             required=False, load_from="OrganizationId"
         ),
+        "QuotaAlertBindStatus": fields.Str(
+            required=True, load_from="QuotaAlertBindStatus"
+        ),
+        "QuotaAlertEmail": fields.Str(
+            required=True, load_from="QuotaAlertEmail"
+        ),
+        "QuotaAlertEmailStatus": fields.List(fields.Str()),
         "SandBoxDisabled": fields.Int(
             required=False, load_from="SandBoxDisabled"
         ),
@@ -74,6 +104,15 @@ class DownloadFileDataSchema(schema.ResponseSchema):
     }
 
 
+class FilterOptionIntegerSchema(schema.ResponseSchema):
+    """FilterOptionInteger - 整数类型筛选选项"""
+
+    fields = {
+        "Name": fields.Str(required=False, load_from="Name"),
+        "Value": fields.Int(required=False, load_from="Value"),
+    }
+
+
 class FilterOptionStringSchema(schema.ResponseSchema):
     """FilterOptionString - 字符串类型筛选选项"""
 
@@ -83,12 +122,80 @@ class FilterOptionStringSchema(schema.ResponseSchema):
     }
 
 
-class FilterOptionIntegerSchema(schema.ResponseSchema):
-    """FilterOptionInteger - 整数类型筛选选项"""
+class ApiProtocolsSchema(schema.ResponseSchema):
+    """ApiProtocols - ApiProtocols"""
 
     fields = {
-        "Name": fields.Str(required=False, load_from="Name"),
-        "Value": fields.Int(required=False, load_from="Value"),
+        "Anthropic": fields.Bool(required=False, load_from="Anthropic"),
+        "ChatCompletions": fields.Bool(
+            required=False, load_from="ChatCompletions"
+        ),
+        "Gemini": fields.Bool(required=False, load_from="Gemini"),
+        "Responses": fields.Bool(required=False, load_from="Responses"),
+    }
+
+
+class ModelTypeMapSchema(schema.ResponseSchema):
+    """ModelTypeMap - ModelTypeMap"""
+
+    fields = {
+        "ImageToImage": fields.Bool(required=False, load_from="ImageToImage"),
+        "ImageToVideo": fields.Bool(required=False, load_from="ImageToVideo"),
+        "Inference": fields.Bool(required=False, load_from="Inference"),
+        "Sensitive": fields.Bool(required=False, load_from="Sensitive"),
+        "TextGeneration": fields.Bool(
+            required=False, load_from="TextGeneration"
+        ),
+        "TextToImage": fields.Bool(required=False, load_from="TextToImage"),
+        "TextToVideo": fields.Bool(required=False, load_from="TextToVideo"),
+    }
+
+
+class PricingSchema(schema.ResponseSchema):
+    """Pricing - 定价策略"""
+
+    fields = {
+        "Completion": fields.Float(required=False, load_from="Completion"),
+        "Currency": fields.Str(required=False, load_from="Currency"),
+        "Image": fields.Float(required=False, load_from="Image"),
+        "Prompt": fields.Float(required=False, load_from="Prompt"),
+        "Unit": fields.Str(required=False, load_from="Unit"),
+        "UnitEn": fields.Str(required=False, load_from="UnitEn"),
+        "Video": fields.Str(required=False, load_from="Video"),
+    }
+
+
+class InferenceRegionInfoSchema(schema.ResponseSchema):
+    """InferenceRegionInfo - 地域推理模型信息"""
+
+    fields = {
+        "ModelId": fields.Str(required=False, load_from="ModelId"),
+        "RegionCode": fields.Str(required=False, load_from="RegionCode"),
+        "RegionName": fields.Str(required=False, load_from="RegionName"),
+        "RegionNameEn": fields.Str(required=False, load_from="RegionNameEn"),
+        "SquareModelId": fields.Str(required=False, load_from="SquareModelId"),
+        "Status": fields.Str(required=False, load_from="Status"),
+    }
+
+
+class ModelCapabilitiesSchema(schema.ResponseSchema):
+    """ModelCapabilities - ModelCapabilities"""
+
+    fields = {
+        "BatchInference": fields.Bool(
+            required=False, load_from="BatchInference"
+        ),
+        "ContextCaching": fields.Bool(
+            required=False, load_from="ContextCaching"
+        ),
+        "Experience": fields.Bool(required=False, load_from="Experience"),
+        "FunctionCall": fields.Bool(required=False, load_from="FunctionCall"),
+        "KnowledgeBase": fields.Bool(required=False, load_from="KnowledgeBase"),
+        "Mcp": fields.Bool(required=False, load_from="Mcp"),
+        "StructuredOutput": fields.Bool(
+            required=False, load_from="StructuredOutput"
+        ),
+        "WebSearch": fields.Bool(required=False, load_from="WebSearch"),
     }
 
 
@@ -118,83 +225,6 @@ class PriceTierSchema(schema.ResponseSchema):
         "Description": fields.Str(required=False, load_from="Description"),
         "DescriptionEn": fields.Str(required=True, load_from="DescriptionEn"),
         "Rates": fields.List(PriceRateSchema()),
-    }
-
-
-class ModelTypeMapSchema(schema.ResponseSchema):
-    """ModelTypeMap - ModelTypeMap"""
-
-    fields = {
-        "ImageToImage": fields.Bool(required=False, load_from="ImageToImage"),
-        "ImageToVideo": fields.Bool(required=False, load_from="ImageToVideo"),
-        "Inference": fields.Bool(required=False, load_from="Inference"),
-        "Sensitive": fields.Bool(required=False, load_from="Sensitive"),
-        "TextGeneration": fields.Bool(
-            required=False, load_from="TextGeneration"
-        ),
-        "TextToImage": fields.Bool(required=False, load_from="TextToImage"),
-        "TextToVideo": fields.Bool(required=False, load_from="TextToVideo"),
-    }
-
-
-class ModelCapabilitiesSchema(schema.ResponseSchema):
-    """ModelCapabilities - ModelCapabilities"""
-
-    fields = {
-        "BatchInference": fields.Bool(
-            required=False, load_from="BatchInference"
-        ),
-        "ContextCaching": fields.Bool(
-            required=False, load_from="ContextCaching"
-        ),
-        "Experience": fields.Bool(required=False, load_from="Experience"),
-        "FunctionCall": fields.Bool(required=False, load_from="FunctionCall"),
-        "KnowledgeBase": fields.Bool(required=False, load_from="KnowledgeBase"),
-        "Mcp": fields.Bool(required=False, load_from="Mcp"),
-        "StructuredOutput": fields.Bool(
-            required=False, load_from="StructuredOutput"
-        ),
-        "WebSearch": fields.Bool(required=False, load_from="WebSearch"),
-    }
-
-
-class ApiProtocolsSchema(schema.ResponseSchema):
-    """ApiProtocols - ApiProtocols"""
-
-    fields = {
-        "Anthropic": fields.Bool(required=False, load_from="Anthropic"),
-        "ChatCompletions": fields.Bool(
-            required=False, load_from="ChatCompletions"
-        ),
-        "Gemini": fields.Bool(required=False, load_from="Gemini"),
-        "Responses": fields.Bool(required=False, load_from="Responses"),
-    }
-
-
-class InferenceRegionInfoSchema(schema.ResponseSchema):
-    """InferenceRegionInfo - 地域推理模型信息"""
-
-    fields = {
-        "ModelId": fields.Str(required=False, load_from="ModelId"),
-        "RegionCode": fields.Str(required=False, load_from="RegionCode"),
-        "RegionName": fields.Str(required=False, load_from="RegionName"),
-        "RegionNameEn": fields.Str(required=False, load_from="RegionNameEn"),
-        "SquareModelId": fields.Str(required=False, load_from="SquareModelId"),
-        "Status": fields.Str(required=False, load_from="Status"),
-    }
-
-
-class PricingSchema(schema.ResponseSchema):
-    """Pricing - 定价策略"""
-
-    fields = {
-        "Completion": fields.Float(required=False, load_from="Completion"),
-        "Currency": fields.Str(required=False, load_from="Currency"),
-        "Image": fields.Float(required=False, load_from="Image"),
-        "Prompt": fields.Float(required=False, load_from="Prompt"),
-        "Unit": fields.Str(required=False, load_from="Unit"),
-        "UnitEn": fields.Str(required=False, load_from="UnitEn"),
-        "Video": fields.Str(required=False, load_from="Video"),
     }
 
 

@@ -46,6 +46,7 @@ class BatchCreateUMInferAPIKeyRequestSchema(schema.RequestSchema):
         "MonthlyQuotaAlertThreshold": fields.Int(
             required=False, dump_to="MonthlyQuotaAlertThreshold"
         ),
+        "PerKeyQuotas": fields.Str(required=False, dump_to="PerKeyQuotas"),
         "Prefix": fields.Str(required=True, dump_to="Prefix"),
         "ProjectId": fields.Str(required=False, dump_to="ProjectId"),
         "QuotaAlertChannels": fields.Str(
@@ -56,6 +57,9 @@ class BatchCreateUMInferAPIKeyRequestSchema(schema.RequestSchema):
         ),
         "QuotaAlertEmailVerificationToken": fields.Str(
             required=False, dump_to="QuotaAlertEmailVerificationToken"
+        ),
+        "QuotaAlertEmails": fields.Str(
+            required=False, dump_to="QuotaAlertEmails"
         ),
         "QuotaAlertPhone": fields.Str(
             required=False, dump_to="QuotaAlertPhone"
@@ -87,6 +91,52 @@ class BatchCreateUMInferAPIKeyResponseSchema(schema.ResponseSchema):
             required=False,
             load_from="Data",
         ),
+    }
+
+
+"""
+API: BatchUpdateUMInferAPIKey
+
+批量更新apikey
+"""
+
+
+class BatchUpdateUMInferAPIKeyRequestSchema(schema.RequestSchema):
+    """BatchUpdateUMInferAPIKey - 批量更新apikey"""
+
+    fields = {
+        "DailyLimitAmount": fields.Str(
+            required=True, dump_to="DailyLimitAmount"
+        ),
+        "GrantAllModels": fields.Bool(required=True, dump_to="GrantAllModels"),
+        "GrantedModels": fields.Str(required=True, dump_to="GrantedModels"),
+        "IPWhitelist": fields.Str(required=True, dump_to="IPWhitelist"),
+        "InferenceLogEnabled": fields.Int(
+            required=False, dump_to="InferenceLogEnabled"
+        ),
+        "KeyIds": fields.List(fields.Str()),
+        "ModelverseDisabled": fields.Int(
+            required=True, dump_to="ModelverseDisabled"
+        ),
+        "MonthlyLimitAmount": fields.Str(
+            required=True, dump_to="MonthlyLimitAmount"
+        ),
+        "PerKeyQuotas": fields.Str(required=False, dump_to="PerKeyQuotas"),
+        "ProjectId": fields.Str(required=False, dump_to="ProjectId"),
+        "QuotaAlertEmails": fields.Str(
+            required=False, dump_to="QuotaAlertEmails"
+        ),
+        "Region": fields.Str(required=True, dump_to="Region"),
+        "SandBoxDisabled": fields.Int(required=True, dump_to="SandBoxDisabled"),
+        "Zone": fields.Str(required=True, dump_to="Zone"),
+    }
+
+
+class BatchUpdateUMInferAPIKeyResponseSchema(schema.ResponseSchema):
+    """BatchUpdateUMInferAPIKey - 批量更新apikey"""
+
+    fields = {
+        "Data": models.BatchUpdateUMInferApikeyResultSchema(),
     }
 
 

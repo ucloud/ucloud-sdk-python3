@@ -41,9 +41,11 @@ class UAI_ModelverseClient(Client):
         - **ModelverseDisabled** (int) - 是否modelverse可用 0: 启用 1: 禁用
         - **MonthlyLimitAmount** (str) - 月限额，单位随用户所在渠道。126渠道单位为美元
         - **MonthlyQuotaAlertThreshold** (int) - 月配额告警阈值 0~100
+        - **PerKeyQuotas** (str) - 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
         - **QuotaAlertChannels** (str) - []string；告警渠道：email / sms / phone（去重、转小写）。任一阈值 >0 时必填
         - **QuotaAlertEmail** (str) - 渠道含 email 时必填且需合法邮箱
         - **QuotaAlertEmailVerificationToken** (str) - 启用 email 渠道时必填，需先调验证码接口获取，服务端校验并一次性消费
+        - **QuotaAlertEmails** (str) - 统一告警邮箱列表，最多 3 个;string[]
         - **QuotaAlertPhone** (str) - 渠道含 sms/phone 时必填
         - **QuotaAlertPhoneVerificationToken** (str) - 启用 sms/phone 渠道时必填，同上
         - **SandBoxDisabled** (int) - 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
@@ -77,6 +79,57 @@ class UAI_ModelverseClient(Client):
 
         resp = self.invoke("BatchCreateUMInferAPIKey", d, **kwargs)
         return apis.BatchCreateUMInferAPIKeyResponseSchema().loads(resp)
+
+    def batch_update_um_infer_api_key(
+        self, req: typing.Optional[dict] = None, **kwargs
+    ) -> dict:
+        """BatchUpdateUMInferAPIKey - 批量更新apikey
+
+        **Request**
+
+        - **ProjectId** (str) - (Config) 项目ID。不填写为默认项目，子帐号必须填写。 请参考 `GetProjectList接口 <https://docs.ucloud.cn/api/summary/get_project_list>`_
+        - **Region** (str) - (Config) 地域。 参见  `地域和可用区列表 <https://docs.ucloud.cn/api/summary/regionlist>`_
+        - **DailyLimitAmount** (str) - (Required) 日限额，单位随用户所在渠道。126渠道单位为美元
+        - **GrantAllModels** (bool) - (Required) 全部模型访问开关，开启不受 GrantedModels 参数控制，关闭只能访问 GrantedModels 中添加模型
+        - **GrantedModels** (str) - (Required) 授权模型，内容为数组格式。当 GrantAllModels 为false时 当前key只可访问数组中模型。例：["deepseek-ai/DeepSeek-V3.2-Think"]
+        - **IPWhitelist** (str) - (Required) ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
+        - **KeyIds** (list) - (Required) keyid列表
+        - **ModelverseDisabled** (int) - (Required) 是否modelverse可用 0: 启用 1: 禁用
+        - **MonthlyLimitAmount** (str) - (Required) 月限额，单位随用户所在渠道。126渠道单位为美元
+        - **SandBoxDisabled** (int) - (Required) 是否沙盒可用 0: 启用 1: 禁用
+        - **Zone** (str) - (Required) 可用区。参见  `可用区列表 <https://docs.ucloud.cn/api/summary/regionlist>`_
+        - **InferenceLogEnabled** (int) - 是否开启推理日志
+        - **PerKeyQuotas** (str) - 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
+        - **QuotaAlertEmails** (str) - 统一告警邮箱列表，最多 3 个;string[]
+
+        **Response**
+
+        - **Data** (dict) - 见 **BatchUpdateUMInferApikeyResult** 模型定义
+
+        **Response Model**
+
+        **BatchUpdateAPIKeyResult**
+        - **KeyId** (str) - KeyId
+        - **Success** (bool) - 结果true成功，false失败
+
+
+        **BatchUpdateUMInferApikeyResult**
+        - **FailedCount** (int) - 失败个数
+        - **Results** (list) - 见 **BatchUpdateAPIKeyResult** 模型定义
+        - **SuccessCount** (int) - 成功个数
+
+
+        """
+        # build request
+        d = {
+            "ProjectId": self.config.project_id,
+            "Region": self.config.region,
+        }
+        req and d.update(req)
+        d = apis.BatchUpdateUMInferAPIKeyRequestSchema().dumps(d)
+
+        resp = self.invoke("BatchUpdateUMInferAPIKey", d, **kwargs)
+        return apis.BatchUpdateUMInferAPIKeyResponseSchema().loads(resp)
 
     def create_um_infer_api_key(
         self, req: typing.Optional[dict] = None, **kwargs
@@ -430,14 +483,15 @@ class UAI_ModelverseClient(Client):
         - **Status** (str) - 状态: published(已发布)/unpublished(未发布)
 
 
-        **ModelTypeMap**
-        - **ImageToImage** (bool) - 图生图模型
-        - **ImageToVideo** (bool) - 图生视频模型
-        - **Inference** (bool) - 微调模型
-        - **Sensitive** (bool) - 海外模型
-        - **TextGeneration** (bool) - 文生文模型，true 表示是文生文模型，下同
-        - **TextToImage** (bool) - 文生图模型
-        - **TextToVideo** (bool) - 文生视频模型
+        **ModelCapabilities**
+        - **BatchInference** (bool) - 是否支持批量推理
+        - **ContextCaching** (bool) - 是否支持上下文缓存
+        - **Experience** (bool) - 是否支持体验
+        - **FunctionCall** (bool) - 是否支持函数调用
+        - **KnowledgeBase** (bool) - 是否支持知识库
+        - **Mcp** (bool) - 是否支持MCP
+        - **StructuredOutput** (bool) - 是否支持结构化输出
+        - **WebSearch** (bool) - 是否支持联网搜索
 
 
         **PriceRate**
@@ -450,13 +504,6 @@ class UAI_ModelverseClient(Client):
         - **UnitEn** (str) - 计价单位英文
 
 
-        **PriceTier**
-        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
-        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **Rates** (list) - 见 **PriceRate** 模型定义
-
-
         **Pricing**
         - **Completion** (float) - 输出定价
         - **Currency** (str) - 币种
@@ -467,15 +514,21 @@ class UAI_ModelverseClient(Client):
         - **Video** (str) - 生视频定价
 
 
-        **ModelCapabilities**
-        - **BatchInference** (bool) - 是否支持批量推理
-        - **ContextCaching** (bool) - 是否支持上下文缓存
-        - **Experience** (bool) - 是否支持体验
-        - **FunctionCall** (bool) - 是否支持函数调用
-        - **KnowledgeBase** (bool) - 是否支持知识库
-        - **Mcp** (bool) - 是否支持MCP
-        - **StructuredOutput** (bool) - 是否支持结构化输出
-        - **WebSearch** (bool) - 是否支持联网搜索
+        **PriceTier**
+        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
+        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **Rates** (list) - 见 **PriceRate** 模型定义
+
+
+        **ModelTypeMap**
+        - **ImageToImage** (bool) - 图生图模型
+        - **ImageToVideo** (bool) - 图生视频模型
+        - **Inference** (bool) - 微调模型
+        - **Sensitive** (bool) - 海外模型
+        - **TextGeneration** (bool) - 文生文模型，true 表示是文生文模型，下同
+        - **TextToImage** (bool) - 文生图模型
+        - **TextToVideo** (bool) - 文生视频模型
 
 
         **ApiProtocols**
@@ -905,6 +958,16 @@ class UAI_ModelverseClient(Client):
 
         **Response Model**
 
+        **Pricing**
+        - **Completion** (float) - 输出定价
+        - **Currency** (str) - 币种
+        - **Image** (float) - 生图定价
+        - **Prompt** (float) - 提示词定价
+        - **Unit** (str) - 单位（中文），如“次” “百万”
+        - **UnitEn** (str) - 单位（English），如“Time” “Million”
+        - **Video** (str) - 生视频定价
+
+
         **PriceRate**
         - **ChargeItem** (str) - 收费项：input/output/thinking/tool...
         - **ChargeItemDescription** (str) - 收费项描述
@@ -920,16 +983,6 @@ class UAI_ModelverseClient(Client):
         - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
         - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
         - **Rates** (list) - 见 **PriceRate** 模型定义
-
-
-        **Pricing**
-        - **Completion** (float) - 输出定价
-        - **Currency** (str) - 币种
-        - **Image** (float) - 生图定价
-        - **Prompt** (float) - 提示词定价
-        - **Unit** (str) - 单位（中文），如“次” “百万”
-        - **UnitEn** (str) - 单位（English），如“Time” “Million”
-        - **Video** (str) - 生视频定价
 
 
         **SquareModel**
@@ -1095,6 +1148,7 @@ class UAI_ModelverseClient(Client):
         **APIKey**
         - **ChannelId** (int) - 渠道id
         - **CreateTime** (int) - 创建时间
+        - **CreatorUserName** (str) - key的创建者用户名
         - **DailyLimitAmount** (str) - 日限额，单位随用户所在渠道。126渠道单位为美元
         - **DailyUsedAmount** (str) - 日已使用额，单位随用户所在渠道。126渠道单位为美元
         - **DeniedModels** (list) - 禁止访问的模型列表。当 ModelAccessMode=blacklist 时生效。
@@ -1103,6 +1157,7 @@ class UAI_ModelverseClient(Client):
         - **GrantedModels** (list) - 授权的模型，英文逗号分隔，all表示所有模型都有权限
         - **IPWhitelist** (str) - ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
         - **InferenceLogEnabled** (int) - 是否开启推理日志
+        - **IsOwner** (int) - key是否属于调用改接口的用户
         - **Key** (str) - 密钥值，前四后四，中间*掩码展示
         - **KeyId** (str) - 资源ID
         - **ModelAccessMode** (str) - 模型访问策略。可选值：whitelist（白名单模式，默认）或 blacklist（黑名单模式）。
@@ -1111,6 +1166,9 @@ class UAI_ModelverseClient(Client):
         - **MonthlyUsedAmount** (str) - 月已使用额，单位随用户所在渠道。126渠道单位为美元
         - **Name** (str) - 名称
         - **OrganizationId** (int) - 项目id
+        - **QuotaAlertBindStatus** (str) - 服务端算好的绑定三态none; confirmed; partial; pending;
+        - **QuotaAlertEmail** (str) - 绑定的告警邮箱
+        - **QuotaAlertEmailStatus** (list) - 绑定的告警邮箱逐邮箱确认状态，格式 [email:status,...]（无引号，逗号分隔，非严格 JSON），status ∈ {pending, confirmed}。空字符串 = 未配置告警邮箱。邮箱统一小写存储
         - **SandBoxDisabled** (int) - 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
         - **Status** (int) - 状态，1 正常
         - **TopOrganizationId** (int) - 公司id
