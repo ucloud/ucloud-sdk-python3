@@ -397,14 +397,14 @@ class UAI_ModelverseClient(Client):
 
         **Response Model**
 
-        **FilterOptionString**
-        - **Name** (str) - 显示名称
-        - **Value** (str) - 值
-
-
         **FilterOptionInteger**
         - **Name** (str) - 显示名称
         - **Value** (int) - 值
+
+
+        **FilterOptionString**
+        - **Name** (str) - 显示名称
+        - **Value** (str) - 值
 
 
         """
@@ -474,15 +474,6 @@ class UAI_ModelverseClient(Client):
 
         **Response Model**
 
-        **InferenceRegionInfo**
-        - **ModelId** (str) - 地域模型ID (例如: deepseek-v4-flash-sg)
-        - **RegionCode** (str) - 地域代码: sg(新加坡)/us(美国)/hk(香港)
-        - **RegionName** (str) - 地域名称: 新加坡/美国/香港
-        - **RegionNameEn** (str) - 地域名称(英文): Singapore/United States/Hong Kong
-        - **SquareModelId** (str) - 广场模型ID (umodel-xxx)
-        - **Status** (str) - 状态: published(已发布)/unpublished(未发布)
-
-
         **ModelCapabilities**
         - **BatchInference** (bool) - 是否支持批量推理
         - **ContextCaching** (bool) - 是否支持上下文缓存
@@ -514,11 +505,11 @@ class UAI_ModelverseClient(Client):
         - **Video** (str) - 生视频定价
 
 
-        **PriceTier**
-        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
-        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **Rates** (list) - 见 **PriceRate** 模型定义
+        **ApiProtocols**
+        - **Anthropic** (bool) - 是否支持Anthropic协议
+        - **ChatCompletions** (bool) - 是否支持chat协议
+        - **Gemini** (bool) - 是否支持gemini协议
+        - **Responses** (bool) - 是否支持responses协议
 
 
         **ModelTypeMap**
@@ -531,11 +522,20 @@ class UAI_ModelverseClient(Client):
         - **TextToVideo** (bool) - 文生视频模型
 
 
-        **ApiProtocols**
-        - **Anthropic** (bool) - 是否支持Anthropic协议
-        - **ChatCompletions** (bool) - 是否支持chat协议
-        - **Gemini** (bool) - 是否支持gemini协议
-        - **Responses** (bool) - 是否支持responses协议
+        **PriceTier**
+        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
+        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **Rates** (list) - 见 **PriceRate** 模型定义
+
+
+        **InferenceRegionInfo**
+        - **ModelId** (str) - 地域模型ID (例如: deepseek-v4-flash-sg)
+        - **RegionCode** (str) - 地域代码: sg(新加坡)/us(美国)/hk(香港)
+        - **RegionName** (str) - 地域名称: 新加坡/美国/香港
+        - **RegionNameEn** (str) - 地域名称(英文): Singapore/United States/Hong Kong
+        - **SquareModelId** (str) - 广场模型ID (umodel-xxx)
+        - **Status** (str) - 状态: published(已发布)/unpublished(未发布)
 
 
         **SquareModel**
@@ -810,7 +810,7 @@ class UAI_ModelverseClient(Client):
         - **PricingUnits** (list) - 计费单位数组（多选，可选）
         - **ProductCodes** (list) - 产品类型列表（多选，可选），枚举值：`modelverse`、`sandbox`
         - **Regions** (list) - 地域列表（多选，可选），参见  `地域和可用区列表 <https://docs.ucloud.cn/api/summary/regionlist>`_
-        - **ResourceIds** (list) - 资源ID数组（多选，可选）
+        - **ResourceIds** (list) - Key Id数组（多选，可选）
 
         **Response**
 
@@ -1084,6 +1084,7 @@ class UAI_ModelverseClient(Client):
         **APIKey**
         - **ChannelId** (int) -
         - **CreateTime** (int) -
+        - **CreatorUserName** (str) -
         - **DailyLimitAmount** (str) -
         - **DailyUsedAmount** (str) -
         - **DeniedModels** (list) -
@@ -1092,6 +1093,7 @@ class UAI_ModelverseClient(Client):
         - **GrantedModels** (list) -
         - **IPWhitelist** (str) -
         - **InferenceLogEnabled** (int) -
+        - **IsOwner** (int) -
         - **Key** (str) -
         - **KeyId** (str) -
         - **ModelAccessMode** (str) -
@@ -1100,6 +1102,9 @@ class UAI_ModelverseClient(Client):
         - **MonthlyUsedAmount** (str) -
         - **Name** (str) -
         - **OrganizationId** (int) -
+        - **QuotaAlertBindStatus** (str) -
+        - **QuotaAlertEmail** (str) -
+        - **QuotaAlertEmailStatus** (list) -
         - **SandBoxDisabled** (int) -
         - **Status** (int) -
         - **TopOrganizationId** (int) -
