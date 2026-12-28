@@ -154,10 +154,14 @@ class CreateUMInferAPIKeyRequestSchema(schema.RequestSchema):
         "DailyLimitAmount": fields.Str(
             required=False, dump_to="DailyLimitAmount"
         ),
+        "DailyQuotaAlertThreshold": fields.Int(
+            required=False, dump_to="DailyQuotaAlertThreshold"
+        ),
         "DeniedModels": fields.Str(required=False, dump_to="DeniedModels"),
         "ExpireTime": fields.Int(required=False, dump_to="ExpireTime"),
         "GrantAllModels": fields.Bool(required=False, dump_to="GrantAllModels"),
         "GrantedModels": fields.Str(required=False, dump_to="GrantedModels"),
+        "IPBlacklist": fields.Str(required=False, dump_to="IPBlacklist"),
         "IPWhitelist": fields.Str(required=False, dump_to="IPWhitelist"),
         "InferenceLogEnabled": fields.Int(
             required=False, dump_to="InferenceLogEnabled"
@@ -171,10 +175,25 @@ class CreateUMInferAPIKeyRequestSchema(schema.RequestSchema):
         "MonthlyLimitAmount": fields.Str(
             required=False, dump_to="MonthlyLimitAmount"
         ),
+        "MonthlyQuotaAlertThreshold": fields.Int(
+            required=False, dump_to="MonthlyQuotaAlertThreshold"
+        ),
         "Name": fields.Str(required=True, dump_to="Name"),
         "ProjectId": fields.Str(required=True, dump_to="ProjectId"),
+        "QuotaAlertChannels": fields.Str(
+            required=False, dump_to="QuotaAlertChannels"
+        ),
+        "QuotaAlertEmails": fields.Str(
+            required=False, dump_to="QuotaAlertEmails"
+        ),
         "SandBoxDisabled": fields.Int(
             required=False, dump_to="SandBoxDisabled"
+        ),
+        "TotalLimitAmount": fields.Str(
+            required=False, dump_to="TotalLimitAmount"
+        ),
+        "TotalQuotaAlertThreshold": fields.Str(
+            required=False, dump_to="TotalQuotaAlertThreshold"
         ),
     }
 

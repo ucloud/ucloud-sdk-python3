@@ -141,16 +141,23 @@ class UAI_ModelverseClient(Client):
         - **ProjectId** (str) - (Config) 项目ID。不填写为默认项目，子帐号必须填写。 请参考 `GetProjectList接口 <https://docs.ucloud.cn/api/summary/get_project_list>`_
         - **Name** (str) - (Required) apikey名称
         - **DailyLimitAmount** (str) - 日限额，单位随用户所在渠道。126渠道单位为美元
+        - **DailyQuotaAlertThreshold** (int) - 日告警阈值
         - **DeniedModels** (str) - API Key 禁止访问的模型列表。内容为数组格式。
         - **ExpireTime** (int) - API Key 过期时间，Unix 时间戳，单位为秒。传 -1 表示永不过期。
         - **GrantAllModels** (bool) - 全部模型访问开关，开启不受 GrantedModels 参数控制，关闭只能访问 GrantedModels 中添加模型
         - **GrantedModels** (str) - 授权模型，内容为数组格式。当 GrantAllModels 为false时 当前key只可访问数组中模型。例：["deepseek-ai/DeepSeek-V3.2-Think"]
+        - **IPBlacklist** (str) - ip黑名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
         - **IPWhitelist** (str) - ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例:﻿192.168.1.1192.168.1.10-192.168.1.100192.168.1.10/24
         - **InferenceLogEnabled** (int) - 是否开启推理日志
         - **ModelAccessMode** (str) - 模型访问策略：whitelist 表示白名单模式，blacklist 表示黑名单模式。
         - **ModelverseDisabled** (int) - 是否modelverse可用 0: 启用 1: 禁用
         - **MonthlyLimitAmount** (str) - 月限额，单位随用户所在渠道。126渠道单位为美元
+        - **MonthlyQuotaAlertThreshold** (int) - 月告警阈值
+        - **QuotaAlertChannels** (str) - []string；告警渠道：email / sms / phone（去重、转小写）。任一阈值 >0 时必填
+        - **QuotaAlertEmails** (str) - 统一告警邮箱列表，最多 3 个;string[]
         - **SandBoxDisabled** (int) - 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
+        - **TotalLimitAmount** (str) - 总限额，单位随用户所在渠道。126渠道单位为美元
+        - **TotalQuotaAlertThreshold** (str) - 总配额告警阈值 0~100
 
         **Response**
 
@@ -162,6 +169,7 @@ class UAI_ModelverseClient(Client):
         **APIKey**
         - **ChannelId** (int) - 渠道id
         - **CreateTime** (int) - 创建时间
+        - **CreatorUserName** (str) - key的创建者用户名
         - **DailyLimitAmount** (str) - 日限额，单位随用户所在渠道。126渠道单位为美元
         - **DailyUsedAmount** (str) - 日已使用额，单位随用户所在渠道。126渠道单位为美元
         - **DeniedModels** (list) - 禁止访问的模型列表。当 ModelAccessMode=blacklist 时生效。
@@ -170,7 +178,8 @@ class UAI_ModelverseClient(Client):
         - **GrantedModels** (list) - 授权的模型，英文逗号分隔，all表示所有模型都有权限
         - **IPWhitelist** (str) - ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
         - **InferenceLogEnabled** (int) - 是否开启推理日志
-        - **Key** (str) - 密钥值
+        - **IsOwner** (int) - key是否属于调用改接口的用户
+        - **Key** (str) - 密钥值，前四后四，中间*掩码展示
         - **KeyId** (str) - 资源ID
         - **ModelAccessMode** (str) - 模型访问策略。可选值：whitelist（白名单模式，默认）或 blacklist（黑名单模式）。
         - **ModelverseDisabled** (int) - 是否modelverse可用 0: 启用 1: 禁用
@@ -178,6 +187,9 @@ class UAI_ModelverseClient(Client):
         - **MonthlyUsedAmount** (str) - 月已使用额，单位随用户所在渠道。126渠道单位为美元
         - **Name** (str) - 名称
         - **OrganizationId** (int) - 项目id
+        - **QuotaAlertBindStatus** (str) - 服务端算好的绑定三态none; confirmed; partial; pending;
+        - **QuotaAlertEmail** (str) - 绑定的告警邮箱
+        - **QuotaAlertEmailStatus** (list) - 绑定的告警邮箱逐邮箱确认状态，格式 [email:status,...]（无引号，逗号分隔，非严格 JSON），status ∈ {pending, confirmed}。空字符串 = 未配置告警邮箱。邮箱统一小写存储
         - **SandBoxDisabled** (int) - 是否沙盒可用 0: 启用 1: 禁用(astraflow 沙盒控制未上线，暂时无效)
         - **Status** (int) - 状态，1 正常
         - **TopOrganizationId** (int) - 公司id
@@ -397,14 +409,14 @@ class UAI_ModelverseClient(Client):
 
         **Response Model**
 
-        **FilterOptionInteger**
-        - **Name** (str) - 显示名称
-        - **Value** (int) - 值
-
-
         **FilterOptionString**
         - **Name** (str) - 显示名称
         - **Value** (str) - 值
+
+
+        **FilterOptionInteger**
+        - **Name** (str) - 显示名称
+        - **Value** (int) - 值
 
 
         """
@@ -485,16 +497,6 @@ class UAI_ModelverseClient(Client):
         - **WebSearch** (bool) - 是否支持联网搜索
 
 
-        **PriceRate**
-        - **ChargeItem** (str) - 收费项：input/output/thinking/tool...
-        - **ChargeItemDescription** (str) - 收费项描述
-        - **ChargeItemDescriptionEn** (str) - 收费项描述英文描述
-        - **Currency** (str) - 货币单位
-        - **Price** (str) - 价格
-        - **Unit** (str) - 计价单位
-        - **UnitEn** (str) - 计价单位英文
-
-
         **Pricing**
         - **Completion** (float) - 输出定价
         - **Currency** (str) - 币种
@@ -512,21 +514,14 @@ class UAI_ModelverseClient(Client):
         - **Responses** (bool) - 是否支持responses协议
 
 
-        **ModelTypeMap**
-        - **ImageToImage** (bool) - 图生图模型
-        - **ImageToVideo** (bool) - 图生视频模型
-        - **Inference** (bool) - 微调模型
-        - **Sensitive** (bool) - 海外模型
-        - **TextGeneration** (bool) - 文生文模型，true 表示是文生文模型，下同
-        - **TextToImage** (bool) - 文生图模型
-        - **TextToVideo** (bool) - 文生视频模型
-
-
-        **PriceTier**
-        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
-        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
-        - **Rates** (list) - 见 **PriceRate** 模型定义
+        **PriceRate**
+        - **ChargeItem** (str) - 收费项：input/output/thinking/tool...
+        - **ChargeItemDescription** (str) - 收费项描述
+        - **ChargeItemDescriptionEn** (str) - 收费项描述英文描述
+        - **Currency** (str) - 货币单位
+        - **Price** (str) - 价格
+        - **Unit** (str) - 计价单位
+        - **UnitEn** (str) - 计价单位英文
 
 
         **InferenceRegionInfo**
@@ -536,6 +531,23 @@ class UAI_ModelverseClient(Client):
         - **RegionNameEn** (str) - 地域名称(英文): Singapore/United States/Hong Kong
         - **SquareModelId** (str) - 广场模型ID (umodel-xxx)
         - **Status** (str) - 状态: published(已发布)/unpublished(未发布)
+
+
+        **PriceTier**
+        - **Condition** (str) - 档位/条件（例如 "32k"、"128k"）
+        - **Description** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **DescriptionEn** (str) - 档位描述（例如 "标准上下文 32k"）
+        - **Rates** (list) - 见 **PriceRate** 模型定义
+
+
+        **ModelTypeMap**
+        - **ImageToImage** (bool) - 图生图模型
+        - **ImageToVideo** (bool) - 图生视频模型
+        - **Inference** (bool) - 微调模型
+        - **Sensitive** (bool) - 海外模型
+        - **TextGeneration** (bool) - 文生文模型，true 表示是文生文模型，下同
+        - **TextToImage** (bool) - 文生图模型
+        - **TextToVideo** (bool) - 文生视频模型
 
 
         **SquareModel**
@@ -1215,6 +1227,11 @@ class UAI_ModelverseClient(Client):
 
         **Response Model**
 
+        **RequestLogSummary**
+        - **FailedRequests** (int) - 查询条件命中的失败请求数
+        - **TotalRequests** (int) - 查询条件命中的总请求数
+
+
         **RequestLogItem**
         - **ApiKeyId** (str) - API Key ID
         - **ApiKeyName** (str) - API Key 名称
@@ -1237,11 +1254,6 @@ class UAI_ModelverseClient(Client):
         - **StartTime** (int) - 请求开始时间，Unix 毫秒时间戳
         - **StartTimeReadable** (str) - 请求开始时间，可读格式
         - **TotalTokens** (int) - 总 Token 数
-
-
-        **RequestLogSummary**
-        - **FailedRequests** (int) - 查询条件命中的失败请求数
-        - **TotalRequests** (int) - 查询条件命中的总请求数
 
 
         **ListUMInferRequestLogsData**
