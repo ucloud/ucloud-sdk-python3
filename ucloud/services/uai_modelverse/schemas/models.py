@@ -104,15 +104,6 @@ class DownloadFileDataSchema(schema.ResponseSchema):
     }
 
 
-class FilterOptionStringSchema(schema.ResponseSchema):
-    """FilterOptionString - 字符串类型筛选选项"""
-
-    fields = {
-        "Name": fields.Str(required=False, load_from="Name"),
-        "Value": fields.Str(required=False, load_from="Value"),
-    }
-
-
 class FilterOptionIntegerSchema(schema.ResponseSchema):
     """FilterOptionInteger - 整数类型筛选选项"""
 
@@ -122,45 +113,25 @@ class FilterOptionIntegerSchema(schema.ResponseSchema):
     }
 
 
-class InferenceRegionInfoSchema(schema.ResponseSchema):
-    """InferenceRegionInfo - 地域推理模型信息"""
+class FilterOptionStringSchema(schema.ResponseSchema):
+    """FilterOptionString - 字符串类型筛选选项"""
 
     fields = {
-        "ModelId": fields.Str(required=False, load_from="ModelId"),
-        "RegionCode": fields.Str(required=False, load_from="RegionCode"),
-        "RegionName": fields.Str(required=False, load_from="RegionName"),
-        "RegionNameEn": fields.Str(required=False, load_from="RegionNameEn"),
-        "SquareModelId": fields.Str(required=False, load_from="SquareModelId"),
-        "Status": fields.Str(required=False, load_from="Status"),
+        "Name": fields.Str(required=False, load_from="Name"),
+        "Value": fields.Str(required=False, load_from="Value"),
     }
 
 
-class PriceRateSchema(schema.ResponseSchema):
-    """PriceRate - 该档位下的收费列表（有序数组）"""
+class ApiProtocolsSchema(schema.ResponseSchema):
+    """ApiProtocols - ApiProtocols"""
 
     fields = {
-        "ChargeItem": fields.Str(required=False, load_from="ChargeItem"),
-        "ChargeItemDescription": fields.Str(
-            required=False, load_from="ChargeItemDescription"
+        "Anthropic": fields.Bool(required=False, load_from="Anthropic"),
+        "ChatCompletions": fields.Bool(
+            required=False, load_from="ChatCompletions"
         ),
-        "ChargeItemDescriptionEn": fields.Str(
-            required=True, load_from="ChargeItemDescriptionEn"
-        ),
-        "Currency": fields.Str(required=True, load_from="Currency"),
-        "Price": fields.Str(required=False, load_from="Price"),
-        "Unit": fields.Str(required=True, load_from="Unit"),
-        "UnitEn": fields.Str(required=True, load_from="UnitEn"),
-    }
-
-
-class PriceTierSchema(schema.ResponseSchema):
-    """PriceTier - 价格阶梯"""
-
-    fields = {
-        "Condition": fields.Str(required=False, load_from="Condition"),
-        "Description": fields.Str(required=False, load_from="Description"),
-        "DescriptionEn": fields.Str(required=True, load_from="DescriptionEn"),
-        "Rates": fields.List(PriceRateSchema()),
+        "Gemini": fields.Bool(required=False, load_from="Gemini"),
+        "Responses": fields.Bool(required=False, load_from="Responses"),
     }
 
 
@@ -201,6 +172,35 @@ class ModelTypeMapSchema(schema.ResponseSchema):
     }
 
 
+class PriceRateSchema(schema.ResponseSchema):
+    """PriceRate - 该档位下的收费列表（有序数组）"""
+
+    fields = {
+        "ChargeItem": fields.Str(required=False, load_from="ChargeItem"),
+        "ChargeItemDescription": fields.Str(
+            required=False, load_from="ChargeItemDescription"
+        ),
+        "ChargeItemDescriptionEn": fields.Str(
+            required=True, load_from="ChargeItemDescriptionEn"
+        ),
+        "Currency": fields.Str(required=True, load_from="Currency"),
+        "Price": fields.Str(required=False, load_from="Price"),
+        "Unit": fields.Str(required=True, load_from="Unit"),
+        "UnitEn": fields.Str(required=True, load_from="UnitEn"),
+    }
+
+
+class PriceTierSchema(schema.ResponseSchema):
+    """PriceTier - 价格阶梯"""
+
+    fields = {
+        "Condition": fields.Str(required=False, load_from="Condition"),
+        "Description": fields.Str(required=False, load_from="Description"),
+        "DescriptionEn": fields.Str(required=True, load_from="DescriptionEn"),
+        "Rates": fields.List(PriceRateSchema()),
+    }
+
+
 class PricingSchema(schema.ResponseSchema):
     """Pricing - 定价策略"""
 
@@ -215,16 +215,16 @@ class PricingSchema(schema.ResponseSchema):
     }
 
 
-class ApiProtocolsSchema(schema.ResponseSchema):
-    """ApiProtocols - ApiProtocols"""
+class InferenceRegionInfoSchema(schema.ResponseSchema):
+    """InferenceRegionInfo - 地域推理模型信息"""
 
     fields = {
-        "Anthropic": fields.Bool(required=False, load_from="Anthropic"),
-        "ChatCompletions": fields.Bool(
-            required=False, load_from="ChatCompletions"
-        ),
-        "Gemini": fields.Bool(required=False, load_from="Gemini"),
-        "Responses": fields.Bool(required=False, load_from="Responses"),
+        "ModelId": fields.Str(required=False, load_from="ModelId"),
+        "RegionCode": fields.Str(required=False, load_from="RegionCode"),
+        "RegionName": fields.Str(required=False, load_from="RegionName"),
+        "RegionNameEn": fields.Str(required=False, load_from="RegionNameEn"),
+        "SquareModelId": fields.Str(required=False, load_from="SquareModelId"),
+        "Status": fields.Str(required=False, load_from="Status"),
     }
 
 
@@ -472,6 +472,17 @@ class FilterOptionSchema(schema.ResponseSchema):
     }
 
 
+class RequestLogSummarySchema(schema.ResponseSchema):
+    """RequestLogSummary - 请求日志汇总"""
+
+    fields = {
+        "FailedRequests": fields.Int(
+            required=False, load_from="FailedRequests"
+        ),
+        "TotalRequests": fields.Int(required=False, load_from="TotalRequests"),
+    }
+
+
 class RequestLogItemSchema(schema.ResponseSchema):
     """RequestLogItem - 请求日志列表项"""
 
@@ -517,17 +528,6 @@ class RequestLogItemSchema(schema.ResponseSchema):
             required=False, load_from="StartTimeReadable"
         ),
         "TotalTokens": fields.Int(required=False, load_from="TotalTokens"),
-    }
-
-
-class RequestLogSummarySchema(schema.ResponseSchema):
-    """RequestLogSummary - 请求日志汇总"""
-
-    fields = {
-        "FailedRequests": fields.Int(
-            required=False, load_from="FailedRequests"
-        ),
-        "TotalRequests": fields.Int(required=False, load_from="TotalRequests"),
     }
 
 
